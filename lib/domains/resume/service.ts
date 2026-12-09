@@ -1,25 +1,14 @@
-import { collectionNames, getDb } from "@/lib/mongodb"
+import { collection, collectionNames } from "@/lib/db"
 
 import type { Resume, ResumeInput } from "./types"
 
-const COLLECTION = collectionNames.resume
-const RESUME_KEY = "main"
-
-async function resumeCollection() {
-  return (await getDb()).collection<Resume>(COLLECTION)
-}
+const docs = collection<Resume>(collectionNames.resume)
+const KEY = "main"
 
 export async function getResume(): Promise<Resume | null> {
-  const col = await resumeCollection()
-  return col.findOne({ key: RESUME_KEY })
+  return docs.get(KEY)
 }
 
 export async function upsertResume(input: ResumeInput): Promise<Resume> {
-  const col = await resumeCollection()
-  const result = await col.findOneAndUpdate(
-    { key: RESUME_KEY },
-    { $set: { ...input, key: RESUME_KEY, updatedAt: new Date() } },
-    { upsert: true, returnDocument: "after" }
-  )
-  return result!
+  return docs.put(KEY, { ...input, key: KEY, updatedAt: new Date() })
 }

@@ -1,12 +1,14 @@
 import { dash } from "@better-auth/infra"
+import type { D1Database } from "@cloudflare/workers-types"
 import { betterAuth } from "better-auth"
-import { mongodbAdapter } from "better-auth/adapters/mongodb"
+import { D1Dialect } from "kysely-d1"
 
-import { getMongoDb } from "@/lib/mongodb"
+import { getD1 } from "@/lib/db"
 import { resend } from "@/lib/resend"
 
-export const auth = betterAuth({
-  database: mongodbAdapter(getMongoDb()),
+function createAuth(db: D1Database) {
+  return betterAuth({
+  database: { dialect: new D1Dialect({ database: db }), type: "sqlite" },
   secret: process.env.BETTER_AUTH_SECRET!,
   baseURL: process.env.BETTER_AUTH_URL!,
   trustedOrigins:
@@ -41,7 +43,9 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async () => {
-          const existing = await getMongoDb().collection("user").findOne({})
+          // The single_admin trigger in migrations/0001_init.sql is the atomic guard;
+          // this check just returns a clean refusal instead of a DB error.
+          const existing = await db.prepare("SELECT 1 FROM user LIMIT 1").first()
           if (existing) {
             return false
           }
@@ -50,3 +54,10 @@ export const auth = betterAuth({
     },
   },
 })
+}
+
+// One instance per isolate; the D1 binding only exists once a request (or build) context does.
+let cached: ReturnType<typeof createAuth> | undefined
+export async function getAuth() {
+  return (cached ??= createAuth(await getD1()))
+}

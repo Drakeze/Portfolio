@@ -2,8 +2,7 @@
  * Globe signature guards. Run: bun scripts/check-globe.ts
  *
  * Imports only lib/globe/cities.ts, which is pure and dependency-free, and
- * reads everything else as text - bun cannot import mongodb@7.7.0 in this
- * repo, so the driver must stay out of the import graph.
+ * reads everything else as text, so the D1 layer stays out of the import graph.
  */
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -50,7 +49,8 @@ assert.doesNotMatch(
 // --- privacy invariants of the one public read path ----------------------
 const service = readFileSync("lib/domains/messages/service.ts", "utf8")
 assert.match(service, /read:\s*true/, "listGlobeSignatures must filter to approved rows")
-assert.match(service, /projection:\s*\{\s*name:\s*1\s*\}/, "projection must fetch the name only")
+const globeFn = service.slice(service.indexOf("export async function listGlobeSignatures"))
+assert.doesNotMatch(globeFn, /row\.(email|message)/, "globe signatures must never expose email or message")
 assert.match(service, /\.split\(" "\)\[0\]/, "only a first name may leave the service")
 assert.doesNotMatch(service, /randomLandPoint/, "randomLandPoint should be deleted")
 console.log("✓ Signature.location required; approved-only + first-name-only still enforced")

@@ -1,7 +1,6 @@
-import { ObjectId } from "mongodb"
 
 export type Company = {
-  _id?: ObjectId
+  _id?: string
   title: string
   slug: string
   tagline: string

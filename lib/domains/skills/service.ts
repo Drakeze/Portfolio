@@ -1,46 +1,26 @@
-import { collectionNames, getDb, oid, setUnset } from "@/lib/mongodb"
+import { cmp, collection, collectionNames, isId } from "@/lib/db"
 
 import { type Skill, type SkillInput, type SkillUpdateInput } from "./types"
 
-const COLLECTION = collectionNames.skills
-
-function skillsCollection() {
-  return getDb().then((db) => db.collection<Skill>(COLLECTION))
-}
+const skills = collection<Skill>(collectionNames.skills)
 
 export async function listSkills() {
-  const collection = await skillsCollection()
-  return collection.find({}).sort({ order: 1, name: 1 }).toArray()
+  const all = await skills.all()
+  return all.sort((a, b) => cmp(a.order, b.order) || cmp(a.name, b.name))
 }
 
 export async function getSkillById(id: string) {
-  const _id = oid(id)
-  if (!_id) return null
-
-  const collection = await skillsCollection()
-  return collection.findOne({ _id })
+  return isId(id) ? skills.get(id) : null
 }
 
 export async function createSkill(input: SkillInput) {
-  const collection = await skillsCollection()
-  const doc = { ...input, status: input.status ?? "active" }
-  const result = await collection.insertOne(doc as Omit<Skill, "_id">)
-  return { _id: result.insertedId, ...doc }
+  return skills.insert({ ...input, status: input.status ?? "active" })
 }
 
 export async function updateSkill(id: string, input: SkillUpdateInput) {
-  const _id = oid(id)
-  const update = setUnset(input)
-  if (!_id || !update) return null
-
-  const collection = await skillsCollection()
-  return collection.findOneAndUpdate({ _id }, update, { returnDocument: "after" })
+  return isId(id) ? skills.patch(id, input) : null
 }
 
 export async function deleteSkill(id: string) {
-  const _id = oid(id)
-  if (!_id) return null
-
-  const collection = await skillsCollection()
-  return collection.findOneAndDelete({ _id })
+  return isId(id) ? skills.remove(id) : null
 }
