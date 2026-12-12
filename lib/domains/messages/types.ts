@@ -1,9 +1,8 @@
-import { ObjectId } from "mongodb"
 
 export type MessageSource = "contact" | "globe"
 
 export type Message = {
-  _id?: ObjectId
+  _id?: string
   name: string
   email: string
   message: string

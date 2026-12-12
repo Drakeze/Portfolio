@@ -1,6 +1,5 @@
-import { ObjectId } from "mongodb"
-
 import { errorResponse, methodNotAllowedResponse, successResponse } from "@/lib/api/responses"
+import { isId } from "@/lib/db"
 import { getCompanyById } from "@/lib/domains/companies/service"
 
 type RouteContext = { params: Promise<{ id: string }> }
@@ -8,7 +7,7 @@ type RouteContext = { params: Promise<{ id: string }> }
 export async function GET(_: Request, context: RouteContext) {
   const { id } = await context.params
 
-  if (!ObjectId.isValid(id)) {
+  if (!isId(id)) {
     return errorResponse("Invalid company id")
   }
 

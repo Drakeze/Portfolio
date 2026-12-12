@@ -1,9 +1,8 @@
-import { ObjectId } from "mongodb"
 
 export type SkillStatus = "active" | "learning" | "archived"
 
 export type Skill = {
-  _id?: ObjectId
+  _id?: string
   name: string
   status: SkillStatus
   category?: string

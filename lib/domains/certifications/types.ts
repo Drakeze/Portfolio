@@ -1,7 +1,6 @@
-import { ObjectId } from "mongodb"
 
 export type Certification = {
-  _id?: ObjectId
+  _id?: string
   title: string
   completed: boolean
   grade?: string

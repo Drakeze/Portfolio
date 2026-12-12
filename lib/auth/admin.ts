@@ -1,10 +1,10 @@
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 
 export async function requireAdmin() {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await (await getAuth()).api.getSession({ headers: await headers() })
 
   if (!session) {
     throw new Error("Not authenticated")

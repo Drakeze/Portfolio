@@ -1,57 +1,35 @@
-import { collectionNames, getDb, oid, setUnset } from "@/lib/mongodb"
+import { cmp, collection, collectionNames, isId } from "@/lib/db"
 
 import { type Company, type CompanyInput, type CompanyUpdateInput } from "./types"
 
-const COLLECTION = collectionNames.companies
-
-function companiesCollection() {
-  return getDb().then((db) => db.collection<Company>(COLLECTION))
-}
+const companies = collection<Company>(collectionNames.companies)
 
 export async function listCompanies() {
-  const collection = await companiesCollection()
-  return collection.find({}).sort({ order: 1, createdAt: -1 }).toArray()
+  const all = await companies.all()
+  return all.sort((a, b) => cmp(a.order, b.order) || cmp(b.createdAt, a.createdAt))
 }
 
 export async function getCompanyById(id: string) {
-  const _id = oid(id)
-  if (!_id) return null
-
-  const collection = await companiesCollection()
-  return collection.findOne({ _id })
+  return isId(id) ? companies.get(id) : null
 }
 
 export async function getCompanyBySlug(slug: string) {
-  const collection = await companiesCollection()
-  return collection.findOne({ slug })
+  return (await companies.all()).find((p) => p.slug === slug) ?? null
 }
 
 export async function createCompany(input: CompanyInput) {
-  const collection = await companiesCollection()
   const now = new Date()
-  const doc = { ...input, createdAt: now, updatedAt: now }
-  const result = await collection.insertOne(doc as Omit<Company, "_id">)
-  return { _id: result.insertedId, ...doc }
+  return companies.insert({ ...input, createdAt: now, updatedAt: now })
 }
 
 export async function updateCompany(id: string, input: CompanyUpdateInput) {
-  const _id = oid(id)
-  const update = setUnset({ ...input, updatedAt: new Date() })
-  if (!_id || !update) return null
-
-  const collection = await companiesCollection()
-  return collection.findOneAndUpdate({ _id }, update, { returnDocument: "after" })
+  return isId(id) ? companies.patch(id, { ...input, updatedAt: new Date() }) : null
 }
 
 export async function deleteCompany(id: string) {
-  const _id = oid(id)
-  if (!_id) return null
-
-  const collection = await companiesCollection()
-  return collection.findOneAndDelete({ _id })
+  return isId(id) ? companies.remove(id) : null
 }
 
 export async function countCompanies() {
-  const collection = await companiesCollection()
-  return collection.countDocuments({})
+  return companies.count()
 }

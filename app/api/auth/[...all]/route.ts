@@ -1,16 +1,18 @@
 import { toNextJsHandler } from "better-auth/next-js"
 
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 import { createRateLimiter } from "@/lib/rate-limit"
 
-const handler = toNextJsHandler(auth)
+const getHandler = async () => toNextJsHandler(await getAuth())
 
 // Credential endpoints only. Sign-out, session reads and the like stay unthrottled
 // so an active admin session is never interrupted.
 const CREDENTIAL_PATHS = ["/sign-in", "/sign-up", "/forget-password", "/reset-password", "/change-password"]
 const isRateLimited = createRateLimiter(10, 10 * 60 * 1000)
 
-export const GET = handler.GET
+export async function GET(request: Request) {
+  return (await getHandler()).GET(request)
+}
 
 export async function POST(request: Request) {
   const { pathname } = new URL(request.url)
@@ -25,5 +27,5 @@ export async function POST(request: Request) {
     }
   }
 
-  return handler.POST(request)
+  return (await getHandler()).POST(request)
 }

@@ -1,11 +1,4 @@
-import { MongoClient } from "mongodb"
-
-const DATABASE_URL = process.env.DATABASE_URL ?? process.env.MONGODB_URI
-
-if (!DATABASE_URL) {
-  console.error("DATABASE_URL is not set")
-  process.exit(1)
-}
+import { flush, upsert } from "./seed-lib"
 
 const CREATOR_STORE_URL = process.env.NEXT_PUBLIC_CREATOR_STORE_URL ?? "https://store.drakeze.com/"
 const ANAKONIS_URL = process.env.NEXT_PUBLIC_ANAKONIS_URL ?? "https://anakonis.drakeze.com"
@@ -36,24 +29,5 @@ const ventures = [
   { key: "patreon", label: "Patreon", description: "Support my work directly.", url: PATREON_URL, showInNav: true, showInEcosystem: true, order: 6 },
 ]
 
-const client = new MongoClient(DATABASE_URL)
-
-async function main() {
-  await client.connect()
-  const db = client.db("portfolio_db")
-  const col = db.collection("portfolio_links")
-
-  await col.updateOne(
-    { key: "main" },
-    { $set: { key: "main", socials, ventures, updatedAt: new Date() } },
-    { upsert: true }
-  )
-
-  console.log(`Seeded links: ${Object.keys(socials).length} socials, ${ventures.length} ventures.`)
-  await client.close()
-}
-
-main().catch((err) => {
-  console.error(err)
-  process.exit(1)
-})
+upsert("links", "main", { key: "main", socials, ventures, updatedAt: new Date() })
+flush()

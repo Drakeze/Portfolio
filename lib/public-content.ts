@@ -141,7 +141,7 @@ export async function getPublicProjects(): Promise<PublicProject[]> {
       return [...dbProjects, ...localOnly]
     }
   } catch (error) {
-    console.error("Failed to load projects from MongoDB. Falling back to local content.", error)
+    console.error("Failed to load projects from D1. Falling back to local content.", error)
   }
 
   return fallbackProjects
@@ -155,7 +155,7 @@ export async function getPublicCompanies(): Promise<PublicCompany[]> {
       return companyDocs.map(toCompanyViewModel)
     }
   } catch (error) {
-    console.error("Failed to load companies from MongoDB. Falling back to local content.", error)
+    console.error("Failed to load companies from D1. Falling back to local content.", error)
   }
 
   return fallbackCompanies
@@ -170,7 +170,7 @@ export async function getPublicSkills(): Promise<PublicSkill[]> {
       return skills
     }
   } catch (error) {
-    console.error("Failed to load skills from MongoDB. Falling back to local content.", error)
+    console.error("Failed to load skills from D1. Falling back to local content.", error)
   }
 
   return fallbackSkills
@@ -187,7 +187,7 @@ export async function getPublicCertifications(): Promise<PublicCertification[]> 
       return certifications
     }
   } catch (error) {
-    console.error("Failed to load certifications from MongoDB. Falling back to local content.", error)
+    console.error("Failed to load certifications from D1. Falling back to local content.", error)
   }
 
   return fallbackCertifications
@@ -197,7 +197,7 @@ const fallbackBioParagraphs: BioParagraph[] = [
   "I'm Anthony Shead, a full-stack developer in Southern California. I build web systems, and I care about how they're put together as much as whether they work.",
   "I didn't take the normal path. I got here pulling things apart, modding games, breaking configs, putting them back together better. That's still how I approach most things. Take it apart, figure out how it actually works, rebuild it with a plan.",
   "Programming clicked for me once I started seeing it as architecture. Not just whether the code runs, but how data moves, how pieces connect, and whether any of it still makes sense six months and ten features later.",
-  "Day to day, I'm in Next.js, React, TypeScript, Tailwind, Prisma, and MongoDB, shipping on Vercel and Cloudflare. I've built the parts tutorials skip too: auth, Stripe payments, email, APIs, dashboards, admin panels. That's the stuff that turns a project into a product.",
+  "Day to day, I'm in Next.js, React, TypeScript, Tailwind, and Cloudflare D1, shipping on Cloudflare. I've built the parts tutorials skip too: auth, Stripe payments, email, APIs, dashboards, admin panels. That's the stuff that turns a project into a product.",
   "Soren Lab is my development studio for full-stack sites and systems for clients. It runs as a Turborepo monorepo, five apps and ten shared packages, which is pretty much how I think about client work too. You should get a foundation you can build on, not a page you have to throw out in a year.",
   "Under Anakonis, I build tools for streamers. A VOD splitter people are using now, a compressor, overlays, and translation work in progress. I'm part of that community, so I hear fast when something isn't working.",
   "I've been swimming for thirteen years and still train. It taught me what showing up over and over actually does for you. I write software the same way: fundamentals, reps, steady improvement, no shortcuts that cost me more later.",
@@ -210,7 +210,7 @@ export async function getPublicBio(): Promise<BioParagraph[]> {
       return [...bio.paragraphs].sort((a, b) => a.order - b.order)
     }
   } catch (error) {
-    console.error("Failed to load bio from MongoDB. Falling back to local content.", error)
+    console.error("Failed to load bio from D1. Falling back to local content.", error)
   }
 
   return fallbackBioParagraphs
@@ -247,7 +247,7 @@ export async function getPublicLinks(): Promise<{ socials: SocialLinks; ventures
       return { socials: links.socials, ventures: links.ventures }
     }
   } catch (error) {
-    console.error("Failed to load links from MongoDB. Falling back to local content.", error)
+    console.error("Failed to load links from D1. Falling back to local content.", error)
   }
 
   return { socials: fallbackSocials, ventures: fallbackVentures }
@@ -260,7 +260,7 @@ export async function getPublicResume(): Promise<{ label: string; url: string }>
       return { label: resume.label, url: resume.url }
     }
   } catch (error) {
-    console.error("Failed to load resume from MongoDB. Falling back to default.", error)
+    console.error("Failed to load resume from D1. Falling back to default.", error)
   }
 
   return { label: "Download Resume", url: "/ashead-resume.pdf" }
