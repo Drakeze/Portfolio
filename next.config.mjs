@@ -1,3 +1,7 @@
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare"
+
+initOpenNextCloudflareForDev()
+
 /** @type {import('next').NextConfig} */
 // next/image refuses any host not listed here. Project images are served from
 // R2 via R2_PUBLIC_URL, so without this the first uploaded image throws on /work.

@@ -134,7 +134,7 @@ export function DataTable<T extends { id: string }>({
   )
 }
 
-/** Shown by each list route's loading.tsx while Mongo is queried. */
+/** Shown by each list route's loading.tsx while D1 is queried. */
 export function TableSkeleton({ rows = 6, columns = 4 }: { rows?: number; columns?: number }) {
   return (
     <div className="overflow-hidden rounded-[14px] border border-border bg-card" aria-hidden="true">

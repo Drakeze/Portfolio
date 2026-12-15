@@ -1,26 +1,8 @@
 # Admin + Data Roadmap
 
-## 1) MongoDB cluster organization (recommended)
+## 1) Data layer
 
-Use **one database per app/system**, then stable collection names inside each database.
-
-- `portfolio_db`
-  - `projects`
-  - `projectMetadata`
-  - `projectStats`
-  - `companies`
-  - `contactMessages`
-- `blog_db`
-  - `posts`
-  - `subscribers`
-- `discord_ops_db`
-  - `earthPlusBots`
-  - `sorenTechBots`
-
-Why this helps:
-- Keeps ownership clear by product.
-- Makes backups/restores safer.
-- Avoids mixing unrelated schemas in one database.
+Cloudflare D1 (binding `DB`), one table of JSON documents per collection. See `lib/db.ts` and `migrations/`.
 
 ## 2) Admin UI scope (phase-based)
 

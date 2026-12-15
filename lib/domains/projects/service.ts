@@ -1,57 +1,35 @@
-import { collectionNames, getDb, oid, setUnset } from "@/lib/mongodb"
+import { cmp, collection, collectionNames, isId } from "@/lib/db"
 
 import { type Project, type ProjectInput, type ProjectUpdateInput } from "./types"
 
-const COLLECTION = collectionNames.projects
-
-function projectsCollection() {
-  return getDb().then((db) => db.collection<Project>(COLLECTION))
-}
+const projects = collection<Project>(collectionNames.projects)
 
 export async function listProjects() {
-  const collection = await projectsCollection()
-  return collection.find({}).sort({ order: 1, createdAt: -1 }).toArray()
+  const all = await projects.all()
+  return all.sort((a, b) => cmp(a.order, b.order) || cmp(b.createdAt, a.createdAt))
 }
 
 export async function getProjectById(id: string) {
-  const _id = oid(id)
-  if (!_id) return null
-
-  const collection = await projectsCollection()
-  return collection.findOne({ _id })
+  return isId(id) ? projects.get(id) : null
 }
 
 export async function getProjectBySlug(slug: string) {
-  const collection = await projectsCollection()
-  return collection.findOne({ slug })
+  return (await projects.all()).find((p) => p.slug === slug) ?? null
 }
 
 export async function createProject(input: ProjectInput) {
-  const collection = await projectsCollection()
   const now = new Date()
-  const doc = { ...input, createdAt: now, updatedAt: now }
-  const result = await collection.insertOne(doc as Omit<Project, "_id">)
-  return { _id: result.insertedId, ...doc }
+  return projects.insert({ ...input, createdAt: now, updatedAt: now })
 }
 
 export async function updateProject(id: string, input: ProjectUpdateInput) {
-  const _id = oid(id)
-  const update = setUnset({ ...input, updatedAt: new Date() })
-  if (!_id || !update) return null
-
-  const collection = await projectsCollection()
-  return collection.findOneAndUpdate({ _id }, update, { returnDocument: "after" })
+  return isId(id) ? projects.patch(id, { ...input, updatedAt: new Date() }) : null
 }
 
 export async function deleteProject(id: string) {
-  const _id = oid(id)
-  if (!_id) return null
-
-  const collection = await projectsCollection()
-  return collection.findOneAndDelete({ _id })
+  return isId(id) ? projects.remove(id) : null
 }
 
 export async function countProjects() {
-  const collection = await projectsCollection()
-  return collection.countDocuments({})
+  return projects.count()
 }

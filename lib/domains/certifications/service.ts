@@ -1,46 +1,26 @@
-import { collectionNames, getDb, oid, setUnset } from "@/lib/mongodb"
+import { cmp, collection, collectionNames, isId } from "@/lib/db"
 
 import { type Certification, type CertificationInput, type CertificationUpdateInput } from "./types"
 
-const COLLECTION = collectionNames.certifications
-
-function certificationsCollection() {
-  return getDb().then((db) => db.collection<Certification>(COLLECTION))
-}
+const certifications = collection<Certification>(collectionNames.certifications)
 
 export async function listCertifications() {
-  const collection = await certificationsCollection()
-  return collection.find({}).sort({ order: 1, dateIssued: -1 }).toArray()
+  const all = await certifications.all()
+  return all.sort((a, b) => cmp(a.order, b.order) || cmp(b.dateIssued, a.dateIssued))
 }
 
 export async function getCertificationById(id: string) {
-  const _id = oid(id)
-  if (!_id) return null
-
-  const collection = await certificationsCollection()
-  return collection.findOne({ _id })
+  return isId(id) ? certifications.get(id) : null
 }
 
 export async function createCertification(input: CertificationInput) {
-  const collection = await certificationsCollection()
-  const doc = { ...input, completed: input.completed ?? true }
-  const result = await collection.insertOne(doc as Omit<Certification, "_id">)
-  return { _id: result.insertedId, ...doc }
+  return certifications.insert({ ...input, completed: input.completed ?? true })
 }
 
 export async function updateCertification(id: string, input: CertificationUpdateInput) {
-  const _id = oid(id)
-  const update = setUnset(input)
-  if (!_id || !update) return null
-
-  const collection = await certificationsCollection()
-  return collection.findOneAndUpdate({ _id }, update, { returnDocument: "after" })
+  return isId(id) ? certifications.patch(id, input) : null
 }
 
 export async function deleteCertification(id: string) {
-  const _id = oid(id)
-  if (!_id) return null
-
-  const collection = await certificationsCollection()
-  return collection.findOneAndDelete({ _id })
+  return isId(id) ? certifications.remove(id) : null
 }

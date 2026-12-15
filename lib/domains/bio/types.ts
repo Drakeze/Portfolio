@@ -1,4 +1,3 @@
-import { ObjectId } from "mongodb"
 
 export type BioParagraph = {
   id: string
@@ -7,7 +6,7 @@ export type BioParagraph = {
 }
 
 export type Bio = {
-  _id?: ObjectId
+  _id?: string
   key: "main"
   paragraphs: BioParagraph[]
   updatedAt: Date

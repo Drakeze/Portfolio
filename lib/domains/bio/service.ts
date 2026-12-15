@@ -1,25 +1,14 @@
-import { collectionNames, getDb } from "@/lib/mongodb"
+import { collection, collectionNames } from "@/lib/db"
 
 import type { Bio, BioInput } from "./types"
 
-const COLLECTION = collectionNames.bio
-const BIO_KEY = "main"
-
-async function bioCollection() {
-  return (await getDb()).collection<Bio>(COLLECTION)
-}
+const docs = collection<Bio>(collectionNames.bio)
+const KEY = "main"
 
 export async function getBio(): Promise<Bio | null> {
-  const col = await bioCollection()
-  return col.findOne({ key: BIO_KEY })
+  return docs.get(KEY)
 }
 
 export async function upsertBio(input: BioInput): Promise<Bio> {
-  const col = await bioCollection()
-  const result = await col.findOneAndUpdate(
-    { key: BIO_KEY },
-    { $set: { ...input, key: BIO_KEY, updatedAt: new Date() } },
-    { upsert: true, returnDocument: "after" }
-  )
-  return result!
+  return docs.put(KEY, { ...input, key: KEY, updatedAt: new Date() })
 }

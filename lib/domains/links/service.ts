@@ -1,25 +1,14 @@
-import { collectionNames, getDb } from "@/lib/mongodb"
+import { collection, collectionNames } from "@/lib/db"
 
 import type { Links, LinksInput } from "./types"
 
-const COLLECTION = collectionNames.links
-const LINKS_KEY = "main"
-
-async function linksCollection() {
-  return (await getDb()).collection<Links>(COLLECTION)
-}
+const docs = collection<Links>(collectionNames.links)
+const KEY = "main"
 
 export async function getLinks(): Promise<Links | null> {
-  const col = await linksCollection()
-  return col.findOne({ key: LINKS_KEY })
+  return docs.get(KEY)
 }
 
 export async function upsertLinks(input: LinksInput): Promise<Links> {
-  const col = await linksCollection()
-  const result = await col.findOneAndUpdate(
-    { key: LINKS_KEY },
-    { $set: { ...input, key: LINKS_KEY, updatedAt: new Date() } },
-    { upsert: true, returnDocument: "after" }
-  )
-  return result!
+  return docs.put(KEY, { ...input, key: KEY, updatedAt: new Date() })
 }

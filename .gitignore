@@ -35,3 +35,7 @@ next-env.d.ts
 
 # tool runtime caches
 .impeccable/
+
+# cloudflare
+.wrangler/
+.open-next/

@@ -1,7 +1,6 @@
-import { ObjectId } from "mongodb"
 
 export type Resume = {
-  _id?: ObjectId
+  _id?: string
   key: "main"
   label: string
   url: string

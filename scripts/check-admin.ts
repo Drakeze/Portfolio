@@ -5,8 +5,6 @@
 import assert from "node:assert/strict"
 import { globSync, readFileSync } from "node:fs"
 
-import { setUnset } from "../lib/update-doc"
-
 // --- every mutation path is admin-guarded --------------------------------
 // Two shapes exist while the rebuild is in progress:
 //   1. a migrated domain: file-level "use server", every export wrapped in
@@ -50,23 +48,8 @@ for (const file of [...globSync("app/admin/**/*.tsx"), ...globSync("app/admin/**
 assert.ok(guarded >= 16, `expected at least 16 guarded mutation paths, found ${guarded}`)
 console.log(`✓ all ${guarded} admin mutation paths are guarded`)
 
-// --- setUnset(): undefined clears a field, it does not write null --------
-assert.deepEqual(setUnset({ a: 1, b: undefined }), { $set: { a: 1 }, $unset: { b: "" } })
-assert.deepEqual(setUnset({ a: 1 }), { $set: { a: 1 } })
-assert.deepEqual(setUnset({ b: undefined }), { $unset: { b: "" } })
-assert.equal(setUnset({}), null, "an empty update must be null; Mongo rejects {}")
-// falsy-but-present values must stay in $set, not get swept into $unset
-assert.deepEqual(setUnset({ a: "", b: 0, c: false, d: null }), {
-  $set: { a: "", b: 0, c: false, d: null },
-})
-console.log("✓ setUnset() routes undefined to $unset and keeps falsy values in $set")
-
-// --- no service may construct an ObjectId unguarded ----------------------
-for (const file of globSync("lib/domains/**/service.ts")) {
-  assert.doesNotMatch(
-    readFileSync(file, "utf8"),
-    /new ObjectId\(/,
-    `${file} constructs an ObjectId directly; use oid() so a malformed id returns null`,
-  )
+// --- the Mongo driver is gone for good ----------------------------------
+for (const file of [...globSync("lib/**/*.ts"), ...globSync("app/**/*.{ts,tsx}")]) {
+  assert.doesNotMatch(readFileSync(file, "utf8"), /from "mongodb"/, `${file} imports the removed mongodb driver`)
 }
-console.log("✓ no domain service constructs an ObjectId directly")
+console.log("✓ nothing imports mongodb")

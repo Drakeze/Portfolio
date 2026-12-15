@@ -1,7 +1,6 @@
-import { ObjectId } from "mongodb"
 
 export type Project = {
-  _id?: ObjectId
+  _id?: string
   title: string
   slug: string
   description: string

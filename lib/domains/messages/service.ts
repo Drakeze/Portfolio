@@ -1,75 +1,47 @@
+import { collection, collectionNames, isId } from "@/lib/db"
 import { cityFor } from "@/lib/globe/cities"
-import { collectionNames, getDb, oid, setUnset } from "@/lib/mongodb"
 import type { Signature } from "@/lib/types/signature"
 
 import { type Message, type MessageInput, type MessageUpdateInput } from "./types"
 
-const COLLECTION = collectionNames.messages
+const messages = collection<Message>(collectionNames.messages)
 
-function messagesCollection() {
-  return getDb().then((db) => db.collection<Message>(COLLECTION))
-}
+const newestFirst = (a: Message, b: Message) => +b.createdAt - +a.createdAt
 
 export async function listMessages() {
-  const collection = await messagesCollection()
-  return collection.find({ source: "contact" }).sort({ createdAt: -1 }).toArray()
+  return (await messages.all()).filter((m) => m.source === "contact").sort(newestFirst)
 }
 
 export async function listNameSubmissions() {
-  const collection = await messagesCollection()
-  return collection.find({ source: "globe" }).sort({ createdAt: -1 }).toArray()
+  return (await messages.all()).filter((m) => m.source === "globe").sort(newestFirst)
 }
 
 export async function countPendingNameSubmissions() {
-  const collection = await messagesCollection()
-  return collection.countDocuments({ source: "globe", read: false })
+  return (await messages.all()).filter((m) => m.source === "globe" && !m.read).length
 }
 
 export async function getMessageById(id: string) {
-  const _id = oid(id)
-  if (!_id) return null
-
-  const collection = await messagesCollection()
-  return collection.findOne({ _id })
+  return isId(id) ? messages.get(id) : null
 }
 
 export async function createMessage(input: MessageInput) {
-  const collection = await messagesCollection()
-  const now = new Date()
-  const doc = {
-    ...input,
-    read: input.read ?? false,
-    createdAt: now,
-  }
-  const result = await collection.insertOne(doc as Omit<Message, "_id">)
-  return { _id: result.insertedId, ...doc }
+  return messages.insert({ ...input, read: input.read ?? false, createdAt: new Date() })
 }
 
 export async function updateMessage(id: string, input: MessageUpdateInput) {
-  const _id = oid(id)
-  const update = setUnset(input)
-  if (!_id || !update) return null
-
-  const collection = await messagesCollection()
-  return collection.findOneAndUpdate({ _id }, update, { returnDocument: "after" })
+  return isId(id) ? messages.patch(id, input) : null
 }
 
 export async function deleteMessage(id: string) {
-  const _id = oid(id)
-  if (!_id) return null
-
-  const collection = await messagesCollection()
-  return collection.findOneAndDelete({ _id })
+  return isId(id) ? messages.remove(id) : null
 }
 
 export async function countMessages() {
-  const collection = await messagesCollection()
-  return collection.countDocuments({})
+  return messages.count()
 }
 
 export async function countNewMessages() {
-  const collection = await messagesCollection()
-  return collection.countDocuments({ read: false })
+  return (await messages.all()).filter((m) => !m.read).length
 }
 
 /**
@@ -77,8 +49,7 @@ export async function countNewMessages() {
  *
  * The only public, unauthenticated read of this collection, so both privacy
  * properties live here and nowhere else: approved rows only (read: true), and
- * only a first name ever leaves this function. The projection fetches nothing
- * but the name.
+ * only a first name ever leaves this function. Only the name is used.
  *
  * Dot positions are decorative - the globe form collects a name and nothing
  * else - so each row is assigned a recognisable city derived from its _id
@@ -86,16 +57,12 @@ export async function countNewMessages() {
  * signatures are approved.
  */
 export async function listGlobeSignatures(): Promise<Signature[]> {
-  const collection = await messagesCollection()
-  const rows = await collection
-    .find({ source: "globe", read: true }, { projection: { name: 1 } })
-    .sort({ _id: 1 })
-    .toArray()
+  const rows = (await messages.all()).filter((m) => m.source === "globe" && m.read)
 
   const taken = new Set<number>()
 
   return rows.map((row, index) => {
-    const city = cityFor(row._id!.toHexString(), taken)
+    const city = cityFor(row._id, taken)
     return {
       // Not the ObjectId: it encodes a creation timestamp, and a React key is
       // all the client needs.

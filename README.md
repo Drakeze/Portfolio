@@ -75,8 +75,7 @@ Some sections act as **placeholders by design**, signaling intent and roadmap ra
 - Tailwind CSS  
 
 ### Backend (Planned)
-- Prisma ORM  
-- MongoDB  
+- Cloudflare D1 (Workers, via OpenNext)  
 
 ---
 

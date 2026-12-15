@@ -51,12 +51,10 @@ export async function POST(req: Request) {
       }),
     ])
 
+    // The message is already saved, so a mail failure is not a request failure:
+    // a 503 here made visitors retry and create duplicate rows.
     if (notificationResult.error) {
       console.error("Resend contact notification failed:", notificationResult.error)
-      return errorResponse(
-        "Your message was saved, but notification delivery failed. Please email me directly if this is urgent.",
-        503
-      )
     }
 
     const posthog = getPostHogClient()
@@ -73,7 +71,7 @@ export async function POST(req: Request) {
       {
         messageId: savedMessage._id,
         notificationEmailId: notificationResult.data?.id ?? null,
-        notificationEmailSent: true,
+        notificationEmailSent: !notificationResult.error,
         autoReplyId: autoReplyResult.error ? null : autoReplyResult.data?.id ?? null,
         autoReplySent: !autoReplyResult.error,
         autoReplyError: autoReplyResult.error?.message ?? null,

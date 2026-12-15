@@ -7,7 +7,7 @@ import type { Project } from "@/lib/types/projects"
 
 import { WorkGrid } from "./work-grid"
 
-// Was force-dynamic: TTFB on the main content page waited on Mongo every
+// Was force-dynamic: TTFB on the main content page waited on the DB every
 // request. Admin mutations call revalidatePath("/work"), so edits are still
 // immediate.
 export const revalidate = 3600

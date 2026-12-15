@@ -1,4 +1,3 @@
-import { ObjectId } from "mongodb"
 
 export type SocialLinks = {
   github?: string
@@ -22,7 +21,7 @@ export type VentureLink = {
 }
 
 export type Links = {
-  _id?: ObjectId
+  _id?: string
   key: "main"
   socials: SocialLinks
   ventures: VentureLink[]
