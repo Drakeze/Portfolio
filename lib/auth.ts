@@ -42,7 +42,12 @@ function createAuth(db: D1Database) {
   databaseHooks: {
     user: {
       create: {
-        before: async () => {
+        before: async (user) => {
+          // Only ADMIN_EMAIL may register, so the first visitor can't claim the single admin
+          // slot. Fails closed if it is unset.
+          if (!process.env.ADMIN_EMAIL || user.email !== process.env.ADMIN_EMAIL) {
+            return false
+          }
           // The single_admin trigger in migrations/0001_init.sql is the atomic guard;
           // this check just returns a clean refusal instead of a DB error.
           const existing = await db.prepare("SELECT 1 FROM user LIMIT 1").first()
