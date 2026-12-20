@@ -8,19 +8,20 @@ import type { Signature } from "@/lib/types/signature"
 
 import { HERO_PEEK, MOBILE_GLOBE_H } from "./constants"
 
-const DeferredSignatureGlobe = dynamic(
-  () => import("@/components/hero/SignatureGlobe").then((m) => m.SignatureGlobe),
+const DeferredNeuralNetwork = dynamic(
+  () => import("@/components/hero/NeuralNetwork").then((m) => m.NeuralNetwork),
   { ssr: false },
 )
 
-export function Hero({ signatures }: { signatures: Signature[] }) {
+// SPIKE: `signatures` unused while the globe is swapped out.
+export function Hero(_props: { signatures: Signature[] }) {
   return (
     <section
       className="relative flex flex-1 flex-col overflow-hidden md:min-h-(--hero-min) md:flex-row md:items-center"
       style={{ "--hero-min": `max(620px, calc(100svh - var(--nav-h) - ${HERO_PEEK}px))` } as React.CSSProperties}
     >
       {/* Canvas globe — absolutely positioned, fills section, sits behind copy */}
-      <DeferredSignatureGlobe signatures={signatures} />
+      <DeferredNeuralNetwork />
 
       {/* Copy block — above canvas */}
       <div className="relative z-10 flex flex-col gap-7 px-5 sm:px-10 pt-12 md:pt-0 w-full max-w-[760px]">
