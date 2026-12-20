@@ -103,12 +103,12 @@ All live in `components/`:
 |---|---|
 | `/` | Home — globe hero |
 | `/work` | Work listing (Projects / Companies tabs) |
-| `/architecture` | Architecture case studies index |
-| `/architecture/[slug]` | Case study detail |
+| `/ideas` | Ideas: what I'm learning and building (Architecture, Civil, Network, Earth Plus) |
+| `/ideas/[slug]` | Case study detail |
 | `/about` | About + Workshop tabs |
 | `/contact` | Contact form + social links |
 
-Old routes `/projects` and `/case-studies` redirect to the new ones.
+Old routes `/projects`, `/case-studies` and `/architecture` (including `/architecture/[slug]`) redirect to the new ones.
 
 Public routes live in the `app/(site)/` route group, which owns `<Navigation />` and `<Footer />`. Admin and the auth pages are siblings and deliberately do not inherit them. Route groups do not appear in URLs.
 
