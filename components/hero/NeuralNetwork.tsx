@@ -13,7 +13,6 @@ const LINK = 130 // px: max distance for an ambient link
 const PULSE_SPEED = 240 // px/s
 const TRAIL = 140 // px
 const HUB_R = 7
-const ME_R = 11
 const ME_I = MIND_NODES.length // the centre node's index in `nodes`
 
 const DOT_TOKEN = {
@@ -187,9 +186,9 @@ export function NeuralNetwork() {
       // read as "belongs to" and never compete with the story links.
       ctx.setLineDash([2, 5])
       ctx.lineWidth = 1
-      ctx.strokeStyle = ink
+      ctx.strokeStyle = line // same colour as every other neutral link
       for (let i = 0; i < ME_I; i++) {
-        ctx.globalAlpha = hover < 0 ? 0.2 : hover === ME_I || hover === i ? 0.75 : 0.06
+        ctx.globalAlpha = hover < 0 ? 0.6 : hover === ME_I || hover === i ? 0.9 : 0.12
         ctx.beginPath()
         ctx.moveTo(nodes[ME_I].x, nodes[ME_I].y)
         ctx.lineTo(nodes[i].x, nodes[i].y)
@@ -310,22 +309,15 @@ export function NeuralNetwork() {
         label(text, flip ? n.x - 14 : n.x + 14, n.y, flip, ink)
       })
 
-      // the centre node: solid ink with a faint outer ring, label underneath
+      // the centre node: same size as the fields, set apart only by its ink colour
       {
         const n = nodes[ME_I]
         ctx.globalAlpha = 1
         ctx.fillStyle = ink
         ctx.beginPath()
-        ctx.arc(n.x, n.y, ME_R, 0, Math.PI * 2)
+        ctx.arc(n.x, n.y, HUB_R, 0, Math.PI * 2)
         ctx.fill()
-        ctx.globalAlpha = 0.3
-        ctx.strokeStyle = ink
-        ctx.lineWidth = 1
-        ctx.beginPath()
-        ctx.arc(n.x, n.y, ME_R + 6, 0, Math.PI * 2)
-        ctx.stroke()
-        ctx.globalAlpha = 1
-        label((phone ? ME.short : ME.label).toUpperCase(), n.x, n.y + ME_R + 18, false, ink, true)
+        label((phone ? ME.short : ME.label).toUpperCase(), n.x + 14, n.y, false, ink)
       }
 
       // hover caption: why this field connects to its neighbours
@@ -344,7 +336,7 @@ export function NeuralNetwork() {
         const n = nodes[hover]
         const widest = Math.max(0, ...lines.map((l) => ctx.measureText(l).width))
         const flip = n.x + 14 + widest > w - 8
-        lines.forEach((l, k) => label(l, flip ? n.x - 14 : n.x + 14, n.y + (hover === ME_I ? 48 : 18) + k * 15, flip, muted))
+        lines.forEach((l, k) => label(l, flip ? n.x - 14 : n.x + 14, n.y + 18 + k * 15, flip, muted))
       }
       ctx.globalAlpha = 1
     }
