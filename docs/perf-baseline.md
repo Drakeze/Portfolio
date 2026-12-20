@@ -108,3 +108,10 @@ The site is served from Cloudflare, so both beacons posted to `/_vercel/insights
 
 - `app/layout.tsx` loaded Instrument Serif `normal` + `italic`. Every use of `font-serif` in the app is italic (`AccentHeading`, hero `<em>`), so the upright face was dead weight. Now `style: "italic"`: one fewer preloaded woff2 (~8 KB) on every page.
 - `react-zoom-pan-pinch` was listed as "only needed on one page". Re-checked: it is already imported solely by `architecture/[slug]/svg-viewer.tsx`, so Next already splits it to that route and the home bundle does not contain it. Nothing to fix; a `dynamic()` wrapper would only trade a layout flash for a ~30 KB saving on one rarely visited page. Skipped on purpose.
+
+### Checks 5 and 6: nothing to fix
+
+- **`polyfill-nomodule.js` (38.5 KB in the analyzer):** it ships as `<script noModule>`, which modern browsers do not download or run. The Lighthouse network log for the home page contains no polyfill request. Not a cost for real visitors.
+- **Radix on the home route:** the only importer is the mobile menu `Sheet` in `components/navigation.tsx`, which renders on every page (the workshop section's Sheet is route-local). All of Radix on home is 15.5 KB raw (about 5 KB gzipped). Lazy-loading it would mean a custom hamburger button plus a dynamic-imported sheet that mounts on first tap, adding a first-open delay and more code for a ~5 KB gain. Not worth it; revisit only if the nav is rebuilt anyway.
+
+Prompt 2 summary: PostHog deferral, Vercel beacons removed, headshot 2.1 MB → 43 KB, serif italic-only. The home page was already near the ceiling (score 97–100, TBT ~60 ms) so the measurable lab gains are small; the real wins are the headshot and the removal of dead weight.
