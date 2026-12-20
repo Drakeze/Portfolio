@@ -84,3 +84,14 @@ Home client JS is 568 KB compressed-reported (≈1.28 MB raw). Largest contribut
 | `@vercel/*` | ~3.4 | analytics/speed-insights on a Cloudflare deploy |
 
 Next fix order: (1) defer PostHog so it loads after first interaction/idle, (2) drop `@vercel/analytics` + `speed-insights`, (3) check whether `polyfill-nomodule` ships to modern browsers (it should not be executed), (4) look at what pulls Radix dialog onto the home route.
+
+### Fix 1: defer PostHog init (`instrumentation-client.ts`)
+
+PostHog now loads via dynamic `import()` on idle (4 s cap) or first pointer/key/scroll input instead of at hydration. Same protocol as above (warm server, 5 mobile runs, nothing else running):
+
+| | TBT median | TBT runs | LCP median | JS transferred | Score |
+|---|---|---|---|---|---|
+| before | 67 ms | 266/63/64/67/130 | 756 ms | 432 KB | 95–100 |
+| after | 58 ms | 180/58/58/56/66 | 755 ms | 432 KB | 98–100 |
+
+Read this honestly: about 9 ms less blocking, within noise on the median, though the tail runs improved. Transferred JS is unchanged because Lighthouse keeps observing until idle, which is when PostHog now loads. The gain is real-world first-interaction latency, not a lab number. Tradeoff: a visitor who leaves in under ~4 s with no input is no longer tracked.
