@@ -103,3 +103,8 @@ The site is served from Cloudflare, so both beacons posted to `/_vercel/insights
 ### Fix 3: headshot 2.1 MB PNG → 43 KB WebP
 
 `public/anthony-headshot.png` (1086×1448, 2.1 MB) was served as-is by two plain `<img>` tags on `/about` for a 380 px-wide slot. Replaced with a 760×1013 WebP (2× the largest display size, q82): 43 KB, a 98% cut, visually identical at display size. Transfer size is deterministic, so no Lighthouse run; `/about` was not in the measured set. The original PNG stays in git history if a larger master is ever needed.
+
+### Fix 4: Instrument Serif italic only; `react-zoom-pan-pinch` finding withdrawn
+
+- `app/layout.tsx` loaded Instrument Serif `normal` + `italic`. Every use of `font-serif` in the app is italic (`AccentHeading`, hero `<em>`), so the upright face was dead weight. Now `style: "italic"`: one fewer preloaded woff2 (~8 KB) on every page.
+- `react-zoom-pan-pinch` was listed as "only needed on one page". Re-checked: it is already imported solely by `architecture/[slug]/svg-viewer.tsx`, so Next already splits it to that route and the home bundle does not contain it. Nothing to fix; a `dynamic()` wrapper would only trade a layout flash for a ~30 KB saving on one rarely visited page. Skipped on purpose.

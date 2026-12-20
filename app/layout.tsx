@@ -17,7 +17,7 @@ const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
   subsets: ["latin"],
   weight: "400",
-  style: ["normal", "italic"],
+  style: "italic",
 })
 
 const jetbrainsMono = JetBrains_Mono({
