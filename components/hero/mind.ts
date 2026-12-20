@@ -23,7 +23,7 @@ export type MindNode = {
 }
 
 export const MIND_NODES: MindNode[] = [
-  { id: "stream", label: "Gaming & Streaming", short: "Games", dot: "product", studying: false, x: 0.5, y: 0.5 },
+  { id: "stream", label: "Gaming & Streaming", short: "Games", dot: "product", studying: false, x: 0.36, y: 0.64 },
   { id: "dev", label: "Development", short: "Code", dot: "tool", studying: false, x: 0.1, y: 0.42 },
   { id: "ai", label: "AI Engineering", short: "AI", dot: "tool", studying: true, x: 0.3, y: 0.1 },
   { id: "network", label: "Network Engineering", short: "Network", dot: "tool", studying: true, x: 0.1, y: 0.8 },
@@ -32,6 +32,9 @@ export const MIND_NODES: MindNode[] = [
   { id: "design", label: "Graphic Design", short: "Design", dot: "product", studying: true, x: 0.62, y: 0.08 },
   { id: "earth", label: "Earth Plus", short: "Earth+", dot: "product", studying: false, x: 0.7, y: 0.9 },
 ]
+
+/** The centre node: every field connects to it with a faint spoke. */
+export const ME = { label: "Anthony", short: "Me", x: 0.54, y: 0.3, tagline: "All of it, one person building across it" }
 
 export type MindEdge = { a: MindId; b: MindId; why: string }
 

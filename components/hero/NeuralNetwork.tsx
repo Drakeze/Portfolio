@@ -6,13 +6,15 @@
 import { useEffect, useRef } from "react"
 
 import { MOBILE_BREAKPOINT, MOBILE_GLOBE_H } from "./constants"
-import { MIND_EDGES, MIND_NODES } from "./mind"
+import { ME, MIND_EDGES, MIND_NODES } from "./mind"
 
 const AMBIENT = 44
 const LINK = 130 // px: max distance for an ambient link
 const PULSE_SPEED = 240 // px/s
 const TRAIL = 140 // px
 const HUB_R = 7
+const ME_R = 11
+const ME_I = MIND_NODES.length // the centre node's index in `nodes`
 
 const DOT_TOKEN = {
   tool: "--dot-tool",
@@ -94,10 +96,10 @@ export function NeuralNetwork() {
     let spawnIn = 0.6
     let visible = true
 
-    const anchor = (i: number) => ({
-      x: region.x + MIND_NODES[i].x * region.w,
-      y: region.y + MIND_NODES[i].y * region.h,
-    })
+    const anchor = (i: number) => {
+      const m = i === ME_I ? ME : MIND_NODES[i]
+      return { x: region.x + m.x * region.w, y: region.y + m.y * region.h }
+    }
 
     const layout = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -112,7 +114,7 @@ export function NeuralNetwork() {
         ? { x: 28, y: h - MOBILE_GLOBE_H + 8, w: w - 56, h: MOBILE_GLOBE_H - 40 }
         : { x: w * 0.42, y: 40, w: w * 0.58 - 72, h: h - 96 }
       nodes = [
-        ...MIND_NODES.map((_, i) => ({ ...anchor(i), vx: 0, vy: 0, hub: i })),
+        ...Array.from({ length: ME_I + 1 }, (_, i) => ({ ...anchor(i), vx: 0, vy: 0, hub: i })),
         ...Array.from({ length: AMBIENT }, () => ({
           x: region.x + Math.random() * region.w,
           y: region.y + Math.random() * region.h,
@@ -143,9 +145,15 @@ export function NeuralNetwork() {
 
       // hovered hub (pointer within 20px)
       let hover = -1
-      for (let i = 0; i < MIND_NODES.length; i++)
+      for (let i = 0; i <= ME_I; i++)
         if (Math.hypot(nodes[i].x - pointer.x, nodes[i].y - pointer.y) < 20) hover = i
-      const lit = new Set<number>(hover >= 0 ? [hover, ...STORY_ADJ[hover]] : [])
+      const lit = new Set<number>(
+        hover === ME_I
+          ? nodes.slice(0, ME_I + 1).map((_, i) => i)
+          : hover >= 0
+            ? [hover, ME_I, ...STORY_ADJ[hover]]
+            : [],
+      )
 
       // ambient links
       ctx.lineWidth = 1
@@ -164,17 +172,31 @@ export function NeuralNetwork() {
           ctx.stroke()
         }
 
+      // spokes: every field belongs to the centre node. Faint and dashed so they
+      // read as "belongs to" and never compete with the story links.
+      ctx.setLineDash([2, 5])
+      ctx.lineWidth = 1
+      ctx.strokeStyle = ink
+      for (let i = 0; i < ME_I; i++) {
+        ctx.globalAlpha = hover < 0 ? 0.2 : hover === ME_I || hover === i ? 0.75 : 0.06
+        ctx.beginPath()
+        ctx.moveTo(nodes[ME_I].x, nodes[ME_I].y)
+        ctx.lineTo(nodes[i].x, nodes[i].y)
+        ctx.stroke()
+      }
+      ctx.setLineDash([])
+
       // story links: permanent, gradient between the two fields' colours
       for (const e of EDGES) {
         const a = nodes[e.a]
         const b = nodes[e.b]
-        const on = hover < 0 || hover === e.a || hover === e.b
+        const on = hover < 0 || hover === ME_I || hover === e.a || hover === e.b
         const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y)
         g.addColorStop(0, hubColor[e.a])
         g.addColorStop(1, hubColor[e.b])
         ctx.globalAlpha = on ? 0.85 : 0.15
         ctx.strokeStyle = g
-        ctx.lineWidth = on && hover >= 0 ? 2.5 : 1.5
+        ctx.lineWidth = on && hover >= 0 && hover !== ME_I ? 2.5 : 1.5
         ctx.beginPath()
         ctx.moveTo(a.x, a.y)
         ctx.lineTo(b.x, b.y)
@@ -228,8 +250,8 @@ export function NeuralNetwork() {
       // nodes + labels
       ctx.font = `500 ${phone ? 10 : 11}px var(--font-jetbrains-mono), monospace`
       ctx.textBaseline = "middle"
-      const label = (text: string, x: number, y: number, flip: boolean, color: string) => {
-        ctx.textAlign = flip ? "right" : "left"
+      const label = (text: string, x: number, y: number, flip: boolean, color: string, center = false) => {
+        ctx.textAlign = center ? "center" : flip ? "right" : "left"
         ctx.lineJoin = "round"
         ctx.lineWidth = 4
         ctx.strokeStyle = surface // halo so links don't strike through the text
@@ -266,17 +288,38 @@ export function NeuralNetwork() {
         label(text, flip ? n.x - 14 : n.x + 14, n.y, flip, ink)
       })
 
+      // the centre node: solid ink with a faint outer ring, label underneath
+      {
+        const n = nodes[ME_I]
+        ctx.globalAlpha = 1
+        ctx.fillStyle = ink
+        ctx.beginPath()
+        ctx.arc(n.x, n.y, ME_R, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.globalAlpha = 0.3
+        ctx.strokeStyle = ink
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.arc(n.x, n.y, ME_R + 6, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.globalAlpha = 1
+        label((phone ? ME.short : ME.label).toUpperCase(), n.x, n.y + ME_R + 18, false, ink, true)
+      }
+
       // hover caption: why this field connects to its neighbours
       if (hover >= 0) {
         ctx.globalAlpha = 1
-        const lines = EDGES.filter((e) => e.a === hover || e.b === hover).map((e) => {
-          const other = MIND_NODES[e.a === hover ? e.b : e.a]
-          return `↔ ${other.short}: ${e.why}`
-        })
+        const lines =
+          hover === ME_I
+            ? [ME.tagline]
+            : EDGES.filter((e) => e.a === hover || e.b === hover).map((e) => {
+                const other = MIND_NODES[e.a === hover ? e.b : e.a]
+                return `↔ ${other.short}: ${e.why}`
+              })
         const n = nodes[hover]
         const widest = Math.max(0, ...lines.map((l) => ctx.measureText(l).width))
         const flip = n.x + 14 + widest > w - 8
-        lines.forEach((l, k) => label(l, flip ? n.x - 14 : n.x + 14, n.y + 18 + k * 15, flip, muted))
+        lines.forEach((l, k) => label(l, flip ? n.x - 14 : n.x + 14, n.y + (hover === ME_I ? 48 : 18) + k * 15, flip, muted))
       }
       ctx.globalAlpha = 1
     }
