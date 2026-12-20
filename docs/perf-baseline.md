@@ -68,3 +68,19 @@ Loading is already good: LCP and CLS are fine. The cost is JavaScript, mostly on
 
 ## Next step
 Prompt 2 works from this table, one commit per fix, re-running the same Lighthouse command after each. Do #3 first so later fixes are measured against real attribution.
+
+## Bundle analysis (Next 16.4 `next analyze`, Turbopack, home route)
+
+Home client JS is 568 KB compressed-reported (≈1.28 MB raw). Largest contributors, raw size:
+
+| Package | KB | Note |
+|---|---|---|
+| `posthog-js` (`module.mjs`) | 102 | single biggest package, loaded from `instrumentation-client.ts` |
+| `next` runtime (all) | 285 | includes `polyfill-nomodule.js` 38.5 KB (legacy-browser only) |
+| `react-dom` | 64 | unavoidable |
+| `tailwind-merge` | 24.7 | pulled in through `cn()` |
+| `@radix-ui/*` | 15.5 | dialog, focus-scope, dismissable-layer |
+| `d3-geo` | 9.7 | globe; hatched as async in the treemap |
+| `@vercel/*` | ~3.4 | analytics/speed-insights on a Cloudflare deploy |
+
+Next fix order: (1) defer PostHog so it loads after first interaction/idle, (2) drop `@vercel/analytics` + `speed-insights`, (3) check whether `polyfill-nomodule` ships to modern browsers (it should not be executed), (4) look at what pulls Radix dialog onto the home route.
