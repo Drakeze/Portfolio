@@ -1,27 +1,53 @@
 "use client"
 
-// SPIKE (throwaway): connectivity-and-pathing hero. Hubs use the dot-system
-// colours; pulses travel the shortest path between hubs (BFS over live links).
+// SPIKE (throwaway): the "map of my mind" hero. Hubs are the fields in mind.ts
+// (open ring = studying, filled = running). Story links come from MIND_EDGES;
+// the faint ambient nodes are decoration. Pulses walk the story graph.
 import { useEffect, useRef } from "react"
 
 import { MOBILE_BREAKPOINT, MOBILE_GLOBE_H } from "./constants"
+import { MIND_EDGES, MIND_NODES } from "./mind"
 
-const HUBS = [
-  { label: "Work", token: "--dot-client" },
-  { label: "Products", token: "--dot-product" },
-  { label: "Tools", token: "--dot-tool" },
-  { label: "Architecture", token: "--dot-architecture" },
-]
-const NODES = 56
-const LINK = 150 // px: max distance for a link
+const AMBIENT = 44
+const LINK = 130 // px: max distance for an ambient link
 const PULSE_SPEED = 240 // px/s
 const TRAIL = 140 // px
+const HUB_R = 7
+
+const DOT_TOKEN = {
+  tool: "--dot-tool",
+  product: "--dot-product",
+  architecture: "--dot-architecture",
+} as const
 
 type Node = { x: number; y: number; vx: number; vy: number; hub: number }
 type Pulse = { path: number[]; d: number; color: string }
 
 const cssVar = (name: string, fallback: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
+
+const idx = (id: string) => MIND_NODES.findIndex((n) => n.id === id)
+const EDGES = MIND_EDGES.map((e) => ({ a: idx(e.a), b: idx(e.b), why: e.why }))
+const STORY_ADJ: number[][] = MIND_NODES.map((_, i) =>
+  EDGES.flatMap((e) => (e.a === i ? [e.b] : e.b === i ? [e.a] : [])),
+)
+
+function bfs(adj: number[][], from: number, to: number) {
+  const prev = new Map<number, number>([[from, -1]])
+  const queue = [from]
+  for (let q = 0; q < queue.length; q++) {
+    if (queue[q] === to) break
+    for (const n of adj[queue[q]]) {
+      if (prev.has(n)) continue
+      prev.set(n, queue[q])
+      queue.push(n)
+    }
+  }
+  if (!prev.has(to)) return null
+  const path: number[] = []
+  for (let n = to; n !== -1; n = prev.get(n)!) path.unshift(n)
+  return path
+}
 
 export function NeuralNetwork() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -48,8 +74,8 @@ export function NeuralNetwork() {
       // neutral-900), so lift them toward white in dark. Canvas-local: the
       // shared dot tokens are untouched.
       const dark = document.documentElement.classList.contains("dark")
-      hubColor = HUBS.map((h) => {
-        const c = cssVar(h.token, "#883A98")
+      hubColor = MIND_NODES.map((n) => {
+        const c = cssVar(DOT_TOKEN[n.dot], "#883A98")
         return dark ? `color-mix(in srgb, ${c} 78%, white)` : c
       })
     }
@@ -57,14 +83,21 @@ export function NeuralNetwork() {
 
     let w = 0
     let h = 0
+    let phone = false
     let region = { x: 0, y: 0, w: 0, h: 0 }
     let nodes: Node[] = []
     const pulses: Pulse[] = []
     const pointer = { x: -999, y: -999 }
     let raf = 0
     let last = performance.now()
+    let clock = 0
     let spawnIn = 0.6
     let visible = true
+
+    const anchor = (i: number) => ({
+      x: region.x + MIND_NODES[i].x * region.w,
+      y: region.y + MIND_NODES[i].y * region.h,
+    })
 
     const layout = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -73,83 +106,94 @@ export function NeuralNetwork() {
       canvas.width = w * dpr
       canvas.height = h * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      phone = w < MOBILE_BREAKPOINT
       // Copy sits left on desktop, above on phones: the network lives in the free area.
-      region =
-        w >= MOBILE_BREAKPOINT
-          ? { x: w * 0.42, y: 24, w: w * 0.58 - 24, h: h - 48 }
-          : { x: 16, y: h - MOBILE_GLOBE_H, w: w - 32, h: MOBILE_GLOBE_H - 16 }
-      nodes = Array.from({ length: NODES }, (_, i) => ({
-        x: region.x + Math.random() * region.w,
-        y: region.y + Math.random() * region.h,
-        vx: (Math.random() - 0.5) * 14,
-        vy: (Math.random() - 0.5) * 14,
-        hub: i < HUBS.length ? i : -1,
-      }))
+      region = phone
+        ? { x: 28, y: h - MOBILE_GLOBE_H + 8, w: w - 56, h: MOBILE_GLOBE_H - 40 }
+        : { x: w * 0.42, y: 40, w: w * 0.58 - 72, h: h - 96 }
+      nodes = [
+        ...MIND_NODES.map((_, i) => ({ ...anchor(i), vx: 0, vy: 0, hub: i })),
+        ...Array.from({ length: AMBIENT }, () => ({
+          x: region.x + Math.random() * region.w,
+          y: region.y + Math.random() * region.h,
+          vx: (Math.random() - 0.5) * 12,
+          vy: (Math.random() - 0.5) * 12,
+          hub: -1,
+        })),
+      ]
       pulses.length = 0
     }
 
-    const links = () => {
-      const adj: number[][] = nodes.map(() => [])
-      const pairs: [number, number][] = []
-      for (let i = 0; i < nodes.length; i++)
-        for (let j = i + 1; j < nodes.length; j++)
-          if (Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y) < LINK) {
-            adj[i].push(j)
-            adj[j].push(i)
-            pairs.push([i, j])
-          }
-      return { adj, pairs }
-    }
-
-    const bfs = (adj: number[][], from: number, to: number) => {
-      const prev = new Map<number, number>([[from, -1]])
-      const queue = [from]
-      for (let q = 0; q < queue.length; q++) {
-        if (queue[q] === to) break
-        for (const n of adj[queue[q]]) {
-          if (prev.has(n)) continue
-          prev.set(n, queue[q])
-          queue.push(n)
-        }
-      }
-      if (!prev.has(to)) return null
-      const path: number[] = []
-      for (let n = to; n !== -1; n = prev.get(n)!) path.unshift(n)
-      return path
-    }
-
     const draw = (dt: number) => {
+      clock += dt
       ctx.clearRect(0, 0, w, h)
-      for (const n of nodes) {
-        const s = n.hub >= 0 ? 0.5 : 1
-        n.x += n.vx * dt * s
-        n.y += n.vy * dt * s
+      nodes.forEach((n, i) => {
+        if (n.hub >= 0) {
+          // hubs float gently around their anchor instead of wandering
+          const a = anchor(n.hub)
+          n.x = a.x + Math.sin(clock * 0.6 + i * 1.7) * 6
+          n.y = a.y + Math.cos(clock * 0.5 + i * 2.3) * 6
+          return
+        }
+        n.x += n.vx * dt
+        n.y += n.vy * dt
         if (n.x < region.x || n.x > region.x + region.w) n.vx *= -1
         if (n.y < region.y || n.y > region.y + region.h) n.vy *= -1
-      }
-      const { adj, pairs } = links()
+      })
 
+      // hovered hub (pointer within 20px)
+      let hover = -1
+      for (let i = 0; i < MIND_NODES.length; i++)
+        if (Math.hypot(nodes[i].x - pointer.x, nodes[i].y - pointer.y) < 20) hover = i
+      const lit = new Set<number>(hover >= 0 ? [hover, ...STORY_ADJ[hover]] : [])
+
+      // ambient links
       ctx.lineWidth = 1
-      for (const [i, j] of pairs) {
-        const a = nodes[i]
-        const b = nodes[j]
-        const d = Math.hypot(a.x - b.x, a.y - b.y)
-        const near = Math.hypot((a.x + b.x) / 2 - pointer.x, (a.y + b.y) / 2 - pointer.y) < 120
-        ctx.globalAlpha = (1 - d / LINK) * (near ? 0.9 : 0.35)
-        ctx.strokeStyle = near ? ink : line
+      for (let i = 0; i < nodes.length; i++)
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i]
+          const b = nodes[j]
+          const d = Math.hypot(a.x - b.x, a.y - b.y)
+          if (d >= LINK) continue
+          const near = Math.hypot((a.x + b.x) / 2 - pointer.x, (a.y + b.y) / 2 - pointer.y) < 100
+          ctx.globalAlpha = (1 - d / LINK) * (near ? 0.8 : 0.28) * (hover >= 0 ? 0.5 : 1)
+          ctx.strokeStyle = near ? ink : line
+          ctx.beginPath()
+          ctx.moveTo(a.x, a.y)
+          ctx.lineTo(b.x, b.y)
+          ctx.stroke()
+        }
+
+      // story links: permanent, gradient between the two fields' colours
+      for (const e of EDGES) {
+        const a = nodes[e.a]
+        const b = nodes[e.b]
+        const on = hover < 0 || hover === e.a || hover === e.b
+        const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y)
+        g.addColorStop(0, hubColor[e.a])
+        g.addColorStop(1, hubColor[e.b])
+        ctx.globalAlpha = on ? 0.85 : 0.15
+        ctx.strokeStyle = g
+        ctx.lineWidth = on && hover >= 0 ? 2.5 : 1.5
         ctx.beginPath()
         ctx.moveTo(a.x, a.y)
         ctx.lineTo(b.x, b.y)
         ctx.stroke()
       }
 
+      // pulses walk the story graph between connected fields
       spawnIn -= dt
-      if (spawnIn <= 0 && pulses.length < 3 && !reduced) {
+      if (spawnIn <= 0 && pulses.length < 3 && !reduced && EDGES.length) {
         spawnIn = 1.1
-        const a = Math.floor(Math.random() * HUBS.length)
-        const b = (a + 1 + Math.floor(Math.random() * (HUBS.length - 1))) % HUBS.length
-        const path = bfs(adj, a, b)
-        if (path) pulses.push({ path, d: 0, color: hubColor[a] })
+        for (let tries = 0; tries < 6; tries++) {
+          const a = Math.floor(Math.random() * MIND_NODES.length)
+          const b = Math.floor(Math.random() * MIND_NODES.length)
+          const path = a === b ? null : bfs(STORY_ADJ, a, b)
+          if (path) {
+            pulses.push({ path, d: 0, color: hubColor[a] })
+            break
+          }
+        }
       }
       for (let p = pulses.length - 1; p >= 0; p--) {
         const pulse = pulses[p]
@@ -164,7 +208,7 @@ export function NeuralNetwork() {
         // walk the polyline, drawing only the [d - TRAIL, d] window
         ctx.globalAlpha = 1
         ctx.strokeStyle = pulse.color
-        ctx.lineWidth = 2
+        ctx.lineWidth = 3
         let at = 0
         for (let k = 0; k < lens.length; k++) {
           const s0 = Math.max(pulse.d - TRAIL - at, 0)
@@ -181,31 +225,59 @@ export function NeuralNetwork() {
         }
       }
 
-      ctx.globalAlpha = 1
-      ctx.font = "500 11px var(--font-jetbrains-mono), monospace"
+      // nodes + labels
+      ctx.font = `500 ${phone ? 10 : 11}px var(--font-jetbrains-mono), monospace`
       ctx.textBaseline = "middle"
-      nodes.forEach((n, i) => {
-        const hub = n.hub >= 0
-        ctx.fillStyle = hub ? hubColor[n.hub] : muted
-        ctx.globalAlpha = hub ? 1 : 0.55
+      const label = (text: string, x: number, y: number, flip: boolean, color: string) => {
+        ctx.textAlign = flip ? "right" : "left"
+        ctx.lineJoin = "round"
+        ctx.lineWidth = 4
+        ctx.strokeStyle = surface // halo so links don't strike through the text
+        ctx.strokeText(text, x, y)
+        ctx.fillStyle = color
+        ctx.fillText(text, x, y)
+        ctx.textAlign = "left"
+      }
+      nodes.forEach((n) => {
+        if (n.hub >= 0) return
+        ctx.globalAlpha = hover >= 0 ? 0.25 : 0.5
+        ctx.fillStyle = muted
         ctx.beginPath()
-        ctx.arc(n.x, n.y, hub ? 7 : 2.5, 0, Math.PI * 2)
+        ctx.arc(n.x, n.y, 2.5, 0, Math.PI * 2)
         ctx.fill()
-        if (hub) {
-          ctx.globalAlpha = 1
-          ctx.fillStyle = ink
-          const text = HUBS[i].label.toUpperCase()
-          const flip = n.x + 14 + ctx.measureText(text).width > w - 8 // keep the label on-canvas
-          ctx.textAlign = flip ? "right" : "left"
-          const tx = flip ? n.x - 14 : n.x + 14
-          ctx.strokeStyle = surface // halo so links don't strike through the label
-          ctx.lineWidth = 4
-          ctx.lineJoin = "round"
-          ctx.strokeText(text, tx, n.y)
-          ctx.fillText(text, tx, n.y)
-          ctx.textAlign = "left"
-        }
       })
+      MIND_NODES.forEach((m, i) => {
+        const n = nodes[i]
+        ctx.globalAlpha = hover < 0 || lit.has(i) ? 1 : 0.3
+        ctx.beginPath()
+        ctx.arc(n.x, n.y, HUB_R, 0, Math.PI * 2)
+        if (m.studying) {
+          ctx.fillStyle = surface
+          ctx.fill()
+          ctx.lineWidth = 2.5
+          ctx.strokeStyle = hubColor[i]
+          ctx.stroke()
+        } else {
+          ctx.fillStyle = hubColor[i]
+          ctx.fill()
+        }
+        const text = (phone ? m.short : m.label).toUpperCase()
+        const flip = n.x + 14 + ctx.measureText(text).width > w - 8 // keep the label on-canvas
+        label(text, flip ? n.x - 14 : n.x + 14, n.y, flip, ink)
+      })
+
+      // hover caption: why this field connects to its neighbours
+      if (hover >= 0) {
+        ctx.globalAlpha = 1
+        const lines = EDGES.filter((e) => e.a === hover || e.b === hover).map((e) => {
+          const other = MIND_NODES[e.a === hover ? e.b : e.a]
+          return `↔ ${other.short}: ${e.why}`
+        })
+        const n = nodes[hover]
+        const widest = Math.max(0, ...lines.map((l) => ctx.measureText(l).width))
+        const flip = n.x + 14 + widest > w - 8
+        lines.forEach((l, k) => label(l, flip ? n.x - 14 : n.x + 14, n.y + 18 + k * 15, flip, muted))
+      }
       ctx.globalAlpha = 1
     }
 
@@ -231,6 +303,7 @@ export function NeuralNetwork() {
       const r = canvas.getBoundingClientRect()
       pointer.x = e.clientX - r.left
       pointer.y = e.clientY - r.top
+      if (reduced) draw(0)
     }
     window.addEventListener("pointermove", move)
     const mo = new MutationObserver(() => {
