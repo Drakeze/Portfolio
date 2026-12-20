@@ -95,3 +95,7 @@ PostHog now loads via dynamic `import()` on idle (4 s cap) or first pointer/key/
 | after | 58 ms | 180/58/58/56/66 | 755 ms | 432 KB | 98–100 |
 
 Read this honestly: about 9 ms less blocking, within noise on the median, though the tail runs improved. Transferred JS is unchanged because Lighthouse keeps observing until idle, which is when PostHog now loads. The gain is real-world first-interaction latency, not a lab number. Tradeoff: a visitor who leaves in under ~4 s with no input is no longer tracked.
+
+### Fix 2: remove `@vercel/analytics` + `@vercel/speed-insights`
+
+The site is served from Cloudflare, so both beacons posted to `/_vercel/insights/*`, which does not exist there. Removed from `app/layout.tsx` and `package.json`. 5 mobile runs: TBT median 64 ms (194/64/64/56/90), JS 430 KB (was 432), score 97–100. Effectively no measurable change (TBT is within noise of Fix 1's 58 ms); the win is two dead requests and two dependencies gone, not speed.
