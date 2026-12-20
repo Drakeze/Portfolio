@@ -58,10 +58,10 @@ export function Hero({ signatures }: { signatures: Signature[] }) {
             View work →
           </Link>
           <Link
-            href="/architecture"
+            href="/ideas"
             className="rounded-full border border-border-strong text-foreground px-6 py-3 text-sm font-medium hover:bg-muted transition-colors"
           >
-            Read a case study
+            Explore my ideas
           </Link>
         </div>
 

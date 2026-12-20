@@ -41,7 +41,7 @@ export default async function CaseStudyPage({ params }: Props) {
     <Container as="main" className="flex-1 py-16 lg:py-20">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 font-mono text-[12px] text-muted-foreground mb-8">
-        <Link href="/architecture" className="hover:text-foreground transition-colors">Architecture</Link>
+        <Link href="/ideas" className="hover:text-foreground transition-colors">Ideas</Link>
         <span aria-hidden="true">→</span>
         <span className="text-foreground">{cs.title}</span>
       </nav>
