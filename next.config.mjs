@@ -29,7 +29,10 @@ const nextConfig = {
     return [
       { source: "/projects", destination: "/work", permanent: true },
       { source: "/projects/company", destination: "/work", permanent: true },
-      { source: "/case-studies", destination: "/architecture", permanent: true },
+      { source: "/case-studies", destination: "/ideas", permanent: true },
+      // The Architecture tab became Ideas; keep old case-study URLs alive.
+      { source: "/architecture", destination: "/ideas", permanent: true },
+      { source: "/architecture/:slug", destination: "/ideas/:slug", permanent: true },
       // /admin/workshop split into /admin/skills + /admin/certifications.
       { source: "/admin/workshop", destination: "/admin/skills", permanent: false },
     ]

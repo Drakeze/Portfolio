@@ -7,12 +7,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date()
 
   // /projects used to be listed here; it 308s to /work, and /work and
-  // /architecture - the two primary content routes - were missing entirely.
-  const routes = ["/", "/work", "/architecture", "/about", "/contact"]
+  // /ideas - the two primary content routes - were missing entirely.
+  const routes = ["/", "/work", "/ideas", "/about", "/contact"]
 
   const caseStudyRoutes = caseStudies
     .filter((study) => !isDraftCaseStudy(study))
-    .map((study) => `/architecture/${study.slug}`)
+    .map((study) => `/ideas/${study.slug}`)
 
   return [...routes, ...caseStudyRoutes].map((route) => ({
     url: absoluteUrl(route),

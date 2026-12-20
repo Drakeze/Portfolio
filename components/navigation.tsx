@@ -12,7 +12,7 @@ import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/s
 
 const NAV_LINKS = [
   { href: "/work", label: "Work" },
-  { href: "/architecture", label: "Architecture" },
+  { href: "/ideas", label: "Ideas" },
   { href: "/about", label: "About" },
 ]
 
@@ -45,7 +45,7 @@ export function Navigation() {
 
   function linkClass(href: string) {
     if (!isActive(href)) return "text-muted-foreground hover:text-foreground transition-colors"
-    if (href === "/architecture") return "font-medium text-primary"
+    if (href === "/ideas") return "font-medium text-primary"
     return "font-medium text-foreground"
   }
 
