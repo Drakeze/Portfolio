@@ -3,7 +3,17 @@
 **Date:** 2026-12-20  **Branch:** `perf/baseline-audit` (from `main`)  **Next:** 16.4.3
 
 ## Method
-`bun run build`, then `next start` on localhost:3100. Lighthouse (latest via `bunx`), mobile form factor, default throttling, performance category only, headless Chrome for Testing. One run per page, so treat TBT and Speed Index as +/- noise.
+`bun run build`, then `next start` on localhost:3100. Lighthouse (latest via `bunx`), mobile form factor, default throttling, performance category only, headless Chrome for Testing. The first pass was one run per page, which turned out to be misleading (see "Correction" below).
+
+## Correction (2026-12-20, clean re-measure)
+Five home runs and three `/work` runs on `main`, after a warm-up request, nothing else running:
+
+| Page | Score | LCP | TBT median (runs) | JS |
+|---|---|---|---|---|
+| `/` | 99 / 100 / 100 / 100 / 100 | 755 ms | **65 ms** (134 / 63 / 65 / 66 / 64) | 432 KB |
+| `/work` | 99 / 99 / 99 | 755 ms | 130 ms (140 / 130 / 120) | 420 KB |
+
+The 320 ms home TBT in the table below was a one-off cold-run spike, not the steady state. Warm home TBT is ~65 ms and the longest task is ~155 ms. The "globe is the main-thread hog" finding (#1) is **not supported** by the clean data: swapping the globe for a lighter canvas hero left the median TBT unchanged at 65 ms. Treat #1 as low priority and re-rank the rest by JS weight (PostHog, unused JS, shared chunks) rather than blocking time. `/work` blocking time (~130 ms) is now the higher one.
 
 Not measured: Cloudflare edge behaviour (cache headers, TTFB, real third-party requests), INP (needs field data), the admin routes.
 
@@ -41,7 +51,7 @@ Loading is already good: LCP and CLS are fine. The cost is JavaScript, mostly on
 
 | # | Problem | Where | One-line fix |
 |---|---|---|---|
-| 1 | Globe canvas is the main-thread hog: 305 ms long task, most of home's 320 ms TBT | `components/hero/SignatureGlobe.tsx` (already `dynamic()` in `components/hero/Hero.tsx`) | Start the first draw on idle or when in view, cap devicePixelRatio, pause `requestAnimationFrame` off-screen. Show a static poster meanwhile |
+| 1 | ~~Globe canvas is the main-thread hog~~ (disproved by clean runs, see Correction; warm home TBT is 65 ms). Original note: 305 ms long task in the first cold run | `components/hero/SignatureGlobe.tsx` (already `dynamic()` in `components/hero/Hero.tsx`) | Start the first draw on idle or when in view, cap devicePixelRatio, pause `requestAnimationFrame` off-screen. Show a static poster meanwhile |
 | 2 | PostHog loads session replay (68 KB), surveys (37 KB) and dead-click autocapture on first load, ~115 KB | `instrumentation-client.ts` (`defaults: "2026-01-30"` turns these on) | Init inside `requestIdleCallback`/after first interaction, and disable replay, surveys and dead clicks unless used |
 | 3 | ~148 KB unused JS, and three shared chunks (103/71/43 KB) are unidentified | whole app | Run `@next/bundle-analyzer` once to attribute them before changing anything |
 | 4 | `@vercel/analytics` and `@vercel/speed-insights` are mounted but the site deploys to Cloudflare, and PostHog already covers analytics | `app/layout.tsx:3-4, 83-84` | Remove both, or confirm they report on the Cloudflare deploy first |
@@ -50,7 +60,7 @@ Loading is already good: LCP and CLS are fine. The cost is JavaScript, mostly on
 | 7 | `react-zoom-pan-pinch` is only needed on one case-study page | `app/(site)/architecture/[slug]/svg-viewer.tsx` | `dynamic()` import the viewer so it never joins shared chunks |
 | 8 | `react-icons` imported in the footer and tech icons | `components/footer.tsx`, `lib/icons/tech-icons.tsx` | Named subpath imports tree-shake already; only act if #3 shows it in a chunk |
 | 9 | Static-asset cache headers on Cloudflare unverified | `next.config.mjs` (`/ingest/static` rule exists), `wrangler.jsonc` | Check response headers on the live site, add long-lived `immutable` for `/_next/static` and fonts if missing |
-| 10 | Home TBT (320 ms) is 2.5x `/work` (130 ms) | home route | Re-measure after #1 and #2; expect most of the gap to close |
+| 10 | ~~Home TBT 2.5x `/work`~~: only true for a cold first run. Warm, `/work` (130 ms) is the slower one | `/work` | Find what `/work` runs on the main thread (`work-grid.tsx` and its imports) |
 
 ## Client footprint
 - 37 files use `"use client"` (`app`, `components`, `lib`).
