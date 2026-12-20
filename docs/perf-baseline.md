@@ -99,3 +99,7 @@ Read this honestly: about 9 ms less blocking, within noise on the median, though
 ### Fix 2: remove `@vercel/analytics` + `@vercel/speed-insights`
 
 The site is served from Cloudflare, so both beacons posted to `/_vercel/insights/*`, which does not exist there. Removed from `app/layout.tsx` and `package.json`. 5 mobile runs: TBT median 64 ms (194/64/64/56/90), JS 430 KB (was 432), score 97–100. Effectively no measurable change (TBT is within noise of Fix 1's 58 ms); the win is two dead requests and two dependencies gone, not speed.
+
+### Fix 3: headshot 2.1 MB PNG → 43 KB WebP
+
+`public/anthony-headshot.png` (1086×1448, 2.1 MB) was served as-is by two plain `<img>` tags on `/about` for a 380 px-wide slot. Replaced with a 760×1013 WebP (2× the largest display size, q82): 43 KB, a 98% cut, visually identical at display size. Transfer size is deterministic, so no Lighthouse run; `/about` was not in the measured set. The original PNG stays in git history if a larger master is ever needed.

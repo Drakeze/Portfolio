@@ -96,7 +96,7 @@ function AboutTab({
               {hasBioPhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src="/anthony-headshot.png"
+                  src="/anthony-headshot.webp"
                   alt="Anthony Shead"
                   className="absolute inset-0 h-full w-full object-cover object-top"
                 />
@@ -135,7 +135,7 @@ function AboutTab({
             {hasBioPhoto ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src="/anthony-headshot.png"
+                src="/anthony-headshot.webp"
                 alt="Anthony Shead"
                 className="absolute inset-0 w-full h-full object-cover"
               />
