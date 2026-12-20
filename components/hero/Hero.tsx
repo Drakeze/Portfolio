@@ -65,14 +65,6 @@ export function Hero(_props: { signatures: Signature[] }) {
             Read a case study
           </Link>
         </div>
-
-        {/* Tiny link — underline scoped to text width only */}
-        <Link
-          href="/contact"
-          className="font-mono text-[13px] text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <span className="border-b border-current">or → add your name to the globe →</span>
-        </Link>
       </div>
 
       {/* Phones: reserve the band the canvas draws the globe in (MOBILE_GLOBE_H) */}

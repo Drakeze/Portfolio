@@ -34,6 +34,17 @@ const STORY_ADJ: number[][] = MIND_NODES.map((_, i) =>
   EDGES.flatMap((e) => (e.a === i ? [e.b] : e.b === i ? [e.a] : [])),
 )
 
+// Fields that touch everything (Earth Plus): one faint link to every field the
+// story graph doesn't already join them to. Kept out of STORY_ADJ so pulses
+// don't shortcut through them.
+const MISSION_LINKS = MIND_NODES.flatMap((m, a) =>
+  m.mission
+    ? MIND_NODES.flatMap((_, b) =>
+        b === a || EDGES.some((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a)) ? [] : [{ a, b }],
+      )
+    : [],
+)
+
 function bfs(adj: number[][], from: number, to: number) {
   const prev = new Map<number, number>([[from, -1]])
   const queue = [from]
@@ -148,7 +159,7 @@ export function NeuralNetwork() {
       for (let i = 0; i <= ME_I; i++)
         if (Math.hypot(nodes[i].x - pointer.x, nodes[i].y - pointer.y) < 20) hover = i
       const lit = new Set<number>(
-        hover === ME_I
+        hover === ME_I || (hover >= 0 && hover < ME_I && MIND_NODES[hover].mission)
           ? nodes.slice(0, ME_I + 1).map((_, i) => i)
           : hover >= 0
             ? [hover, ME_I, ...STORY_ADJ[hover]]
@@ -185,6 +196,17 @@ export function NeuralNetwork() {
         ctx.stroke()
       }
       ctx.setLineDash([])
+
+      // mission links: faint, in the mission field's own colour
+      ctx.lineWidth = 1
+      for (const { a, b } of MISSION_LINKS) {
+        ctx.globalAlpha = hover < 0 ? 0.14 : hover === a || hover === ME_I ? 0.6 : 0.04
+        ctx.strokeStyle = hubColor[a]
+        ctx.beginPath()
+        ctx.moveTo(nodes[a].x, nodes[a].y)
+        ctx.lineTo(nodes[b].x, nodes[b].y)
+        ctx.stroke()
+      }
 
       // story links: permanent, gradient between the two fields' colours
       for (const e of EDGES) {
@@ -312,10 +334,13 @@ export function NeuralNetwork() {
         const lines =
           hover === ME_I
             ? [ME.tagline]
-            : EDGES.filter((e) => e.a === hover || e.b === hover).map((e) => {
-                const other = MIND_NODES[e.a === hover ? e.b : e.a]
-                return `↔ ${other.short}: ${e.why}`
-              })
+            : [
+                ...(MIND_NODES[hover].mission ? [MIND_NODES[hover].mission as string] : []),
+                ...EDGES.filter((e) => e.a === hover || e.b === hover).map((e) => {
+                  const other = MIND_NODES[e.a === hover ? e.b : e.a]
+                  return `↔ ${other.short}: ${e.why}`
+                }),
+              ]
         const n = nodes[hover]
         const widest = Math.max(0, ...lines.map((l) => ctx.measureText(l).width))
         const flip = n.x + 14 + widest > w - 8

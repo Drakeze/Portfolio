@@ -20,21 +20,32 @@ export type MindNode = {
   /** Anchor inside the network area, 0-1 on each axis. */
   x: number
   y: number
+  /** Set on a node that touches every other field (Earth Plus): drawn as faint mission links, shown on hover. */
+  mission?: string
 }
 
 export const MIND_NODES: MindNode[] = [
   { id: "stream", label: "Gaming & Streaming", short: "Games", dot: "product", studying: false, x: 0.36, y: 0.64 },
   { id: "dev", label: "Development", short: "Code", dot: "tool", studying: false, x: 0.1, y: 0.42 },
   { id: "ai", label: "AI Engineering", short: "AI", dot: "tool", studying: true, x: 0.3, y: 0.1 },
-  { id: "network", label: "Network Engineering", short: "Network", dot: "tool", studying: true, x: 0.1, y: 0.8 },
+  { id: "network", label: "Network Engineering", short: "Network", dot: "tool", studying: true, x: 0.46, y: 0.05 },
   { id: "architecture", label: "Architecture", short: "Arch", dot: "architecture", studying: true, x: 0.88, y: 0.22 },
   { id: "civil", label: "Civil Engineering", short: "Civil", dot: "architecture", studying: true, x: 0.9, y: 0.62 },
-  { id: "design", label: "Graphic Design", short: "Design", dot: "product", studying: true, x: 0.62, y: 0.08 },
-  { id: "earth", label: "Earth Plus", short: "Earth+", dot: "product", studying: false, x: 0.7, y: 0.9 },
+  { id: "design", label: "Graphic Design", short: "Design", dot: "product", studying: true, x: 0.74, y: 0.1 },
+  {
+    id: "earth",
+    label: "Earth Plus",
+    short: "Earth+",
+    dot: "product",
+    studying: false,
+    x: 0.7,
+    y: 0.9,
+    mission: "Everything I build asks: who does this help?",
+  },
 ]
 
 /** The centre node: every field connects to it with a faint spoke. */
-export const ME = { label: "Anthony", short: "Me", x: 0.54, y: 0.3, tagline: "All of it, one person building across it" }
+export const ME = { label: "Anthony", short: "Me", x: 0.54, y: 0.4, tagline: "All of it, one person building across it" }
 
 export type MindEdge = { a: MindId; b: MindId; why: string }
 
@@ -44,9 +55,11 @@ export const MIND_EDGES: MindEdge[] = [
   { a: "stream", b: "civil", why: "Building streets and roads" },
   { a: "stream", b: "earth", why: "Streaming grew into community work" },
   { a: "dev", b: "ai", why: "Code leads into AI" },
-  // Not from the story: placeholder so Network isn't an orphan. Replace with the real link.
-  { a: "dev", b: "network", why: "Code runs on networks" },
+  { a: "ai", b: "network", why: "Model hierarchies led to wiring systems" },
+  { a: "design", b: "network", why: "Early breadboards and electrical work" },
   { a: "design", b: "earth", why: "Anime and music into clothing and art" },
-  { a: "design", b: "ai", why: "AI and VR push the art further" },
+  { a: "design", b: "ai", why: "AI pushes the art further" },
+  // VR is the thread, not a node: test skyscrapers without building them.
+  { a: "architecture", b: "dev", why: "VR: test skyscrapers before building" },
   { a: "architecture", b: "civil", why: "Form meets structure" },
 ]
