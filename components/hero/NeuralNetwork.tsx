@@ -33,10 +33,27 @@ export function NeuralNetwork() {
     if (!canvas || !parent || !ctx) return
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const line = cssVar("--border-strong", "#C2C5CC")
-    const ink = cssVar("--text-primary", "#0E0E10")
-    const muted = cssVar("--text-muted", "#6B6B70")
-    const hubColor = HUBS.map((h) => cssVar(h.token, "#883A98"))
+    // Tokens differ in .dark, so re-read them whenever the theme class flips.
+    let line = ""
+    let ink = ""
+    let muted = ""
+    let surface = ""
+    let hubColor: string[] = []
+    const readColors = () => {
+      line = cssVar("--border-strong", "#C2C5CC")
+      ink = cssVar("--text-primary", "#0E0E10")
+      muted = cssVar("--text-muted", "#6B6B70")
+      surface = cssVar("--surface-page", "#FFFFFF")
+      // The dot tokens are tuned for light surfaces (purple reads ~2.6:1 on
+      // neutral-900), so lift them toward white in dark. Canvas-local: the
+      // shared dot tokens are untouched.
+      const dark = document.documentElement.classList.contains("dark")
+      hubColor = HUBS.map((h) => {
+        const c = cssVar(h.token, "#883A98")
+        return dark ? `color-mix(in srgb, ${c} 78%, white)` : c
+      })
+    }
+    readColors()
 
     let w = 0
     let h = 0
@@ -177,7 +194,16 @@ export function NeuralNetwork() {
         if (hub) {
           ctx.globalAlpha = 1
           ctx.fillStyle = ink
-          ctx.fillText(HUBS[i].label.toUpperCase(), n.x + 14, n.y)
+          const text = HUBS[i].label.toUpperCase()
+          const flip = n.x + 14 + ctx.measureText(text).width > w - 8 // keep the label on-canvas
+          ctx.textAlign = flip ? "right" : "left"
+          const tx = flip ? n.x - 14 : n.x + 14
+          ctx.strokeStyle = surface // halo so links don't strike through the label
+          ctx.lineWidth = 4
+          ctx.lineJoin = "round"
+          ctx.strokeText(text, tx, n.y)
+          ctx.fillText(text, tx, n.y)
+          ctx.textAlign = "left"
         }
       })
       ctx.globalAlpha = 1
@@ -207,11 +233,17 @@ export function NeuralNetwork() {
       pointer.y = e.clientY - r.top
     }
     window.addEventListener("pointermove", move)
+    const mo = new MutationObserver(() => {
+      readColors()
+      if (reduced) draw(0)
+    })
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
 
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
+      mo.disconnect()
       window.removeEventListener("pointermove", move)
     }
   }, [])
