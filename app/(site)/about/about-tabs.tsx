@@ -60,17 +60,18 @@ export function AboutTabs({
         />
       </div>
 
-      <div id={segmentedPanelId("about", tab)} role="tabpanel">
-        {tab === "about" ? (
-          <AboutTab
-            lead={lead}
-            body={body}
-            hasBioPhoto={hasBioPhoto}
-            onWorkshopClick={() => setTab("workshop")}
-          />
-        ) : (
-          <Workshop skills={skills} certifications={certifications} projects={projects} />
-        )}
+      {/* Both panels are always in the server-rendered HTML so the Workshop is visible
+          to crawlers and no-JS visitors; the toggle only hides the inactive one. */}
+      <div id={segmentedPanelId("about", "about")} role="tabpanel" hidden={tab !== "about"}>
+        <AboutTab
+          lead={lead}
+          body={body}
+          hasBioPhoto={hasBioPhoto}
+          onWorkshopClick={() => setTab("workshop")}
+        />
+      </div>
+      <div id={segmentedPanelId("about", "workshop")} role="tabpanel" hidden={tab !== "workshop"}>
+        <Workshop skills={skills} certifications={certifications} projects={projects} />
       </div>
     </>
   )
