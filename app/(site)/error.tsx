@@ -19,7 +19,7 @@ export default function Error({ reset }: { error: Error & { digest?: string }; r
       </p>
       <button
         onClick={reset}
-        className="rounded-full bg-primary px-6 py-2 font-mono text-[12px] uppercase tracking-[0.1em] text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded-full bg-primary px-6 py-2 font-mono text-[12px] uppercase tracking-[0.1em] text-primary-foreground transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         Try again
       </button>

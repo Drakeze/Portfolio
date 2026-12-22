@@ -1,7 +1,5 @@
 import "./globals.css"
 
-import { Analytics } from "@vercel/analytics/next"
-import { SpeedInsights } from "@vercel/speed-insights/next"
 import type { Metadata, Viewport } from "next"
 import { Instrument_Serif, JetBrains_Mono, Lexend } from "next/font/google"
 import type React from "react"
@@ -19,7 +17,7 @@ const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
   subsets: ["latin"],
   weight: "400",
-  style: ["normal", "italic"],
+  style: "italic",
 })
 
 const jetbrainsMono = JetBrains_Mono({
@@ -80,8 +78,6 @@ export default async function RootLayout({
       >
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}
-          <Analytics />
-          <SpeedInsights />
         </ThemeProvider>
       </body>
     </html>

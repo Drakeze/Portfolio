@@ -1,7 +1,7 @@
-import Image from "next/image"
 import Link from "next/link"
 
 import { Dot } from "@/components/dot"
+import { FadeImage } from "@/components/fade-image"
 import { BANNER_MAP } from "@/lib/banner-map"
 import type { Project } from "@/lib/types/projects"
 
@@ -22,7 +22,7 @@ export function ProjectCard({ project }: Props) {
         {BannerComponent ? (
           <BannerComponent href={project.liveUrl} bare />
         ) : project.image ? (
-          <Image
+          <FadeImage
             src={project.image}
             alt={project.title}
             fill
@@ -60,7 +60,7 @@ export function ProjectCard({ project }: Props) {
           {detailHref && (
             <Link
               href={detailHref}
-              className="rounded-full border border-border text-[12px] font-mono px-3 py-1 text-foreground hover:bg-muted transition-colors"
+              className="rounded-full border border-border text-[12px] font-mono px-3 py-1 text-foreground hover:bg-muted transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98]"
             >
               Read more →
             </Link>
@@ -70,7 +70,7 @@ export function ProjectCard({ project }: Props) {
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-border text-[12px] font-mono px-3 py-1 text-foreground hover:bg-muted transition-colors"
+              className="rounded-full border border-border text-[12px] font-mono px-3 py-1 text-foreground hover:bg-muted transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98]"
             >
               Live →
             </a>
@@ -80,7 +80,7 @@ export function ProjectCard({ project }: Props) {
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-border text-[12px] font-mono px-3 py-1 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              className="rounded-full border border-border text-[12px] font-mono px-3 py-1 text-muted-foreground hover:text-foreground hover:bg-muted transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98]"
             >
               Code →
             </a>

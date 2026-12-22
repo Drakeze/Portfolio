@@ -16,14 +16,7 @@ export const metadata: Metadata = {
 
 export const revalidate = 3600
 
-export default async function AboutPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tab?: string }>
-}) {
-  const params = await searchParams
-  const tab = params.tab === "workshop" ? "workshop" : "about"
-
+export default async function AboutPage() {
   const [skillsData, certifications, bioParagraphs, projectsData] = await Promise.all([
     getPublicSkills(),
     getPublicCertifications(),
@@ -42,7 +35,7 @@ export default async function AboutPage({
   }))
 
   const projects = projectsData.map((p) => ({ title: p.title, tags: p.tags }))
-  const hasBioPhoto = existsSync(path.join(process.cwd(), "public", "anthony-headshot.png"))
+  const hasBioPhoto = existsSync(path.join(process.cwd(), "public", "anthony-headshot.webp"))
 
   return (
     <Container as="main" className="flex-1 py-16 lg:py-20">
@@ -51,7 +44,6 @@ export default async function AboutPage({
         skills={skills}
         certifications={certifications}
         projects={projects}
-        initialTab={tab}
         hasBioPhoto={hasBioPhoto}
       />
     </Container>

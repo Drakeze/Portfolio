@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { AccentHeading } from "@/components/accent-heading"
 import { Dot } from "@/components/dot"
@@ -20,7 +20,6 @@ type Props = {
   skills: PublicSkill[]
   certifications: PublicCertification[]
   projects: { title: string; tags: string[] }[]
-  initialTab: string
   hasBioPhoto: boolean
 }
 
@@ -29,13 +28,17 @@ export function AboutTabs({
   skills,
   certifications,
   projects,
-  initialTab,
   hasBioPhoto,
 }: Props) {
   // Local state, not router.push: every tab click used to be a server round
   // trip that re-ran the page's four-way Promise.all for data this component
-  // already holds. ?tab= still seeds the initial tab, so links keep working.
-  const [tab, setTab] = useState(initialTab)
+  // already holds. ?tab= is read after mount (not via the page's searchParams,
+  // which made /about dynamic: uncached, never prefetched), so links keep working.
+  const [tab, setTab] = useState("about")
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL after mount
+    if (new URLSearchParams(window.location.search).get("tab") === "workshop") setTab("workshop")
+  }, [])
 
   const lead = bioParagraphs[0]
   const body = bioParagraphs.slice(1)
@@ -96,7 +99,7 @@ function AboutTab({
               {hasBioPhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src="/anthony-headshot.png"
+                  src="/anthony-headshot.webp"
                   alt="Anthony Shead"
                   className="absolute inset-0 h-full w-full object-cover object-top"
                 />
@@ -135,7 +138,7 @@ function AboutTab({
             {hasBioPhoto ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src="/anthony-headshot.png"
+                src="/anthony-headshot.webp"
                 alt="Anthony Shead"
                 className="absolute inset-0 w-full h-full object-cover"
               />
@@ -150,7 +153,7 @@ function AboutTab({
       {/* Workshop CTA card */}
       <button
         onClick={onWorkshopClick}
-        className="w-full text-left rounded-2xl border border-border hover:border-border-strong p-6 transition-colors group"
+        className="w-full text-left rounded-2xl border border-border hover:border-border-strong p-6 transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.99] group"
       >
         <div className="flex items-center justify-between gap-4">
           <div>

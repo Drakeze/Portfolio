@@ -173,7 +173,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={state === "loading"}
-        className="rounded-full bg-foreground text-background px-6 py-3 text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-60 w-fit"
+        className="rounded-full bg-foreground text-background px-6 py-3 text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-[opacity,scale] duration-150 disabled:opacity-60 w-fit"
       >
         {state === "loading" ? "Sending…" : "Send →"}
       </button>

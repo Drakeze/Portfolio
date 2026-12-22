@@ -278,6 +278,13 @@
     overscroll-behavior-y: none;
   }
 
+  /* One visible keyboard focus ring for every link and button; components
+     that draw their own ring set outline-none and are unaffected. */
+  :is(a[href], button, summary, [role="button"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
@@ -299,5 +306,50 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* Loading skeletons: neutral muted block with a slow highlight sweep.
+   transform-only animation; the site-wide reduced-motion rule freezes it. */
+@layer components {
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-muted);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-background) 60%, transparent),
+      transparent
+    );
+    animation: skeleton-sweep 1.8s ease-in-out infinite;
+  }
+  @keyframes skeleton-sweep {
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+/* Route-change crossfade (see app/(site)/layout.tsx). Short, so it never reads as a delay. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.page-fade) {
+    animation-duration: 120ms;
+  }
+  ::view-transition-new(.page-fade) {
+    animation-duration: 180ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

@@ -36,7 +36,7 @@ export default async function Page() {
           </div>
           <Link
             href="/about?tab=workshop"
-            className="shrink-0 rounded-full border border-white/30 text-white px-6 py-3 text-sm font-medium hover:bg-white/10 transition-colors"
+            className="shrink-0 rounded-full border border-white/30 text-white px-6 py-3 text-sm font-medium hover:bg-white/10 transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98]"
           >
             Open the workshop →
           </Link>
