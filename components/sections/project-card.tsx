@@ -1,7 +1,7 @@
-import Image from "next/image"
 import Link from "next/link"
 
 import { Dot } from "@/components/dot"
+import { FadeImage } from "@/components/fade-image"
 import { BANNER_MAP } from "@/lib/banner-map"
 import type { Project } from "@/lib/types/projects"
 
@@ -22,7 +22,7 @@ export function ProjectCard({ project }: Props) {
         {BannerComponent ? (
           <BannerComponent href={project.liveUrl} bare />
         ) : project.image ? (
-          <Image
+          <FadeImage
             src={project.image}
             alt={project.title}
             fill

@@ -1,7 +1,8 @@
 "use client"
 
-import Image from "next/image"
 import { useState } from "react"
+
+import { FadeImage } from "@/components/fade-image"
 
 export function CompanyGallery({ images }: { images: string[] }) {
   const [index, setIndex] = useState(0)
@@ -14,7 +15,7 @@ export function CompanyGallery({ images }: { images: string[] }) {
   return (
     <div className="space-y-4">
       <div className="relative w-full h-[400px] rounded-lg overflow-hidden border">
-        <Image
+        <FadeImage
           src={images[index]}
           alt={`Gallery image ${index + 1}`}
           fill
