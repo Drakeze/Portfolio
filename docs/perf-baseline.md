@@ -123,3 +123,9 @@ Found by the throttled navigation test (Slow 4G, 4x CPU, prod build). `app/(site
 Throttled click-to-heading timings (prefetch settled, 2–3 runs): `/work` ≈ 310 ms, `/about` ≈ 1.0–1.1 s before and after. So the static switch removes the server work but not the client cost; the remaining ~1 s on `/about` under 4x CPU is mostly hydrating the large `AboutTabs` client component (skills, icons, certifications). Next candidate: split the Workshop tab into a lazily loaded component.
 
 Tried and reverted: an `about/loading.tsx` skeleton. It made both `/about` and `/work` navigations slower in the same test (≈1.6 s and ≈2.5 s), cause not investigated, so it was dropped.
+
+### Reverted: route-change ViewTransition (`ea8a085`)
+
+A clean A/B on the merged branch showed `/work` mobile Lighthouse falling from 99 to 86 (simulated LCP 756 ms → 3–4 s, repeatable; bisected to this commit alone, other perf commits 755–757 ms). Under real DevTools throttling LCP was unchanged (~1.9 s) but FCP was ~200 ms later (1.6 s vs 1.4 s). Variants tried: `default="page-fade"`, `update="page-fade" default="none"` (still regressed), `enter`/`exit` only (no regression, but no animation on route change because the layout wrapper never remounts). A 150 ms fade is not worth a visible Lighthouse drop and a later first paint, so it is reverted. If revisited: key a `ViewTransition` per route segment or use per-page wrappers, and re-run this same A/B before keeping it.
+
+Method note: an earlier bisect looked inconsistent because a stale `next start` kept serving a previous build on port 3100. Every comparison here kills the server, deletes `.next`, rebuilds, and warms the page first.
