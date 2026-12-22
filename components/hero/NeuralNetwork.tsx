@@ -196,27 +196,24 @@ export function NeuralNetwork() {
       }
       ctx.setLineDash([])
 
-      // mission links: faint, in the mission field's own colour
+      // mission links: faint, same ink as every other link
       ctx.lineWidth = 1
       for (const { a, b } of MISSION_LINKS) {
-        ctx.globalAlpha = hover < 0 ? 0.14 : hover === a || hover === ME_I ? 0.6 : 0.04
-        ctx.strokeStyle = hubColor[a]
+        ctx.globalAlpha = hover < 0 ? 0.1 : hover === a || hover === ME_I ? 0.45 : 0.03
+        ctx.strokeStyle = ink
         ctx.beginPath()
         ctx.moveTo(nodes[a].x, nodes[a].y)
         ctx.lineTo(nodes[b].x, nodes[b].y)
         ctx.stroke()
       }
 
-      // story links: permanent, gradient between the two fields' colours
+      // story links: permanent, one ink colour for every link; only the nodes carry colour
       for (const e of EDGES) {
         const a = nodes[e.a]
         const b = nodes[e.b]
         const on = hover < 0 || hover === ME_I || hover === e.a || hover === e.b
-        const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y)
-        g.addColorStop(0, hubColor[e.a])
-        g.addColorStop(1, hubColor[e.b])
-        ctx.globalAlpha = on ? 0.85 : 0.15
-        ctx.strokeStyle = g
+        ctx.globalAlpha = on ? (hover >= 0 && hover !== ME_I ? 0.7 : 0.35) : 0.08
+        ctx.strokeStyle = ink
         ctx.lineWidth = on && hover >= 0 && hover !== ME_I ? 2.5 : 1.5
         ctx.beginPath()
         ctx.moveTo(a.x, a.y)
@@ -233,7 +230,7 @@ export function NeuralNetwork() {
           const b = Math.floor(Math.random() * MIND_NODES.length)
           const path = a === b ? null : bfs(STORY_ADJ, a, b)
           if (path) {
-            pulses.push({ path, d: 0, color: hubColor[a] })
+            pulses.push({ path, d: 0, color: ink })
             break
           }
         }
