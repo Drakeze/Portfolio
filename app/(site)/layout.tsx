@@ -1,5 +1,3 @@
-import { ViewTransition } from "react"
-
 import { Footer } from "@/components/footer"
 import { Navigation } from "@/components/navigation"
 
@@ -13,10 +11,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <Navigation />
-      {/* Route changes crossfade the page body; nav and footer stay put. */}
-      <ViewTransition default="page-fade">
-        <div className="flex-1 flex flex-col">{children}</div>
-      </ViewTransition>
+      <div className="flex-1 flex flex-col">{children}</div>
       <Footer />
     </>
   )
