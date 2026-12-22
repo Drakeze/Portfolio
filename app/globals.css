@@ -336,3 +336,20 @@
     }
   }
 }
+
+/* Route-change crossfade (see app/(site)/layout.tsx). Short, so it never reads as a delay. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.page-fade) {
+    animation-duration: 120ms;
+  }
+  ::view-transition-new(.page-fade) {
+    animation-duration: 180ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
