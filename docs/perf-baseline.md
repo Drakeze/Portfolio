@@ -115,3 +115,11 @@ The site is served from Cloudflare, so both beacons posted to `/_vercel/insights
 - **Radix on the home route:** the only importer is the mobile menu `Sheet` in `components/navigation.tsx`, which renders on every page (the workshop section's Sheet is route-local). All of Radix on home is 15.5 KB raw (about 5 KB gzipped). Lazy-loading it would mean a custom hamburger button plus a dynamic-imported sheet that mounts on first tap, adding a first-open delay and more code for a ~5 KB gain. Not worth it; revisit only if the nav is rebuilt anyway.
 
 Prompt 2 summary: PostHog deferral, Vercel beacons removed, headshot 2.1 MB → 43 KB, serif italic-only. The home page was already near the ceiling (score 97–100, TBT ~60 ms) so the measurable lab gains are small; the real wins are the headshot and the removal of dead weight.
+
+### Fix 5: `/about` was dynamic; now static (ISR)
+
+Found by the throttled navigation test (Slow 4G, 4x CPU, prod build). `app/(site)/about/page.tsx` awaited `searchParams` for `?tab=workshop`, which silently made the route dynamic: build showed `ƒ /about`, so `revalidate = 3600` did nothing and every visit ran four D1 queries uncached. The tab is now read from `window.location.search` after mount in `AboutTabs` (deep links to `?tab=workshop` still work, with one extra render), and the build shows `○ /about 1h`.
+
+Throttled click-to-heading timings (prefetch settled, 2–3 runs): `/work` ≈ 310 ms, `/about` ≈ 1.0–1.1 s before and after. So the static switch removes the server work but not the client cost; the remaining ~1 s on `/about` under 4x CPU is mostly hydrating the large `AboutTabs` client component (skills, icons, certifications). Next candidate: split the Workshop tab into a lazily loaded component.
+
+Tried and reverted: an `about/loading.tsx` skeleton. It made both `/about` and `/work` navigations slower in the same test (≈1.6 s and ≈2.5 s), cause not investigated, so it was dropped.

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { AccentHeading } from "@/components/accent-heading"
 import { Dot } from "@/components/dot"
@@ -20,7 +20,6 @@ type Props = {
   skills: PublicSkill[]
   certifications: PublicCertification[]
   projects: { title: string; tags: string[] }[]
-  initialTab: string
   hasBioPhoto: boolean
 }
 
@@ -29,13 +28,17 @@ export function AboutTabs({
   skills,
   certifications,
   projects,
-  initialTab,
   hasBioPhoto,
 }: Props) {
   // Local state, not router.push: every tab click used to be a server round
   // trip that re-ran the page's four-way Promise.all for data this component
-  // already holds. ?tab= still seeds the initial tab, so links keep working.
-  const [tab, setTab] = useState(initialTab)
+  // already holds. ?tab= is read after mount (not via the page's searchParams,
+  // which made /about dynamic: uncached, never prefetched), so links keep working.
+  const [tab, setTab] = useState("about")
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL after mount
+    if (new URLSearchParams(window.location.search).get("tab") === "workshop") setTab("workshop")
+  }, [])
 
   const lead = bioParagraphs[0]
   const body = bioParagraphs.slice(1)
