@@ -53,13 +53,13 @@ export function Hero({ signatures }: { signatures: Signature[] }) {
         <div className="flex flex-wrap items-center gap-4">
           <Link
             href="/work"
-            className="rounded-full bg-foreground text-background px-6 py-3 text-sm font-medium hover:opacity-90 transition-opacity"
+            className="rounded-full bg-foreground text-background px-6 py-3 text-sm font-medium hover:opacity-90 transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98]"
           >
             View work →
           </Link>
           <Link
             href="/architecture"
-            className="rounded-full border border-border-strong text-foreground px-6 py-3 text-sm font-medium hover:bg-muted transition-colors"
+            className="rounded-full border border-border-strong text-foreground px-6 py-3 text-sm font-medium hover:bg-muted transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98]"
           >
             Read a case study
           </Link>

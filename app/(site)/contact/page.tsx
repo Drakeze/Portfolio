@@ -57,7 +57,7 @@ export default function ContactPage() {
                   href={href}
                   target={href.startsWith("mailto:") ? undefined : "_blank"}
                   rel={href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                  className="flex items-center justify-between rounded-xl border border-border px-5 py-4 hover:border-border-strong transition-colors group"
+                  className="flex items-center justify-between rounded-xl border border-border px-5 py-4 hover:border-border-strong transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.99] group"
                 >
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="text-sm font-medium text-foreground">{label}</span>

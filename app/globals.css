@@ -278,6 +278,13 @@
     overscroll-behavior-y: none;
   }
 
+  /* One visible keyboard focus ring for every link and button; components
+     that draw their own ring set outline-none and are unaffected. */
+  :is(a[href], button, summary, [role="button"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;

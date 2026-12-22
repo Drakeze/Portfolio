@@ -103,7 +103,7 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
               href={company.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full bg-primary px-6 py-2 font-mono text-[12px] uppercase tracking-[0.1em] text-primary-foreground transition-opacity hover:opacity-90"
+              className="rounded-full bg-primary px-6 py-2 font-mono text-[12px] uppercase tracking-[0.1em] text-primary-foreground transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98] hover:opacity-90"
             >
               Visit site
             </a>

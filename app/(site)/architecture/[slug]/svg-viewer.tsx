@@ -75,21 +75,21 @@ export function SvgViewer({ sheets }: { sheets: Sheet[] }) {
                 <button
                   onClick={() => zoomOut()}
                   aria-label="Zoom out"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground hover:text-foreground transition-colors text-sm font-medium"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground hover:text-foreground transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98] text-sm font-medium"
                 >
                   −
                 </button>
                 <button
                   onClick={() => zoomIn()}
                   aria-label="Zoom in"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground hover:text-foreground transition-colors text-sm font-medium"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-muted-foreground hover:text-foreground transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98] text-sm font-medium"
                 >
                   +
                 </button>
                 <button
                   onClick={() => resetTransform()}
                   aria-label="Reset zoom"
-                  className="rounded-full border border-border bg-background px-3 h-8 text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors"
+                  className="rounded-full border border-border bg-background px-3 h-8 text-[11px] font-mono text-muted-foreground hover:text-foreground transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98]"
                 >
                   Reset
                 </button>

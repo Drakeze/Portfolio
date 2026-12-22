@@ -28,7 +28,7 @@ function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className="flex items-center justify-center w-8 h-8 rounded-full text-muted-foreground hover:text-foreground transition-colors"
+      className="flex items-center justify-center w-8 h-8 rounded-full text-muted-foreground hover:text-foreground transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98]"
       aria-label="Toggle theme"
     >
       {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -76,7 +76,7 @@ export function Navigation() {
           <ThemeToggle />
           <Link
             href="/contact"
-            className="rounded-full bg-foreground text-background px-5 py-2 text-sm font-medium whitespace-nowrap hover:opacity-90 transition-opacity"
+            className="rounded-full bg-foreground text-background px-5 py-2 text-sm font-medium whitespace-nowrap hover:opacity-90 transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98]"
           >
             Let&apos;s talk →
           </Link>
@@ -87,7 +87,7 @@ export function Navigation() {
           <ThemeToggle />
           <Link
             href="/contact"
-            className="rounded-full bg-foreground text-background px-3 py-1.5 text-[13px] font-medium whitespace-nowrap shrink-0"
+            className="rounded-full bg-foreground text-background px-3 py-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 transition-[scale] duration-150 active:scale-[0.98]"
           >
             Let&apos;s talk<span className="hidden sm:inline"> →</span>
           </Link>

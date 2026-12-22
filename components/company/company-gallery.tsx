@@ -26,13 +26,13 @@ export function CompanyGallery({ images }: { images: string[] }) {
       <div className="flex justify-center gap-4">
         <button
           onClick={prev}
-          className="px-4 py-2 border rounded-md hover:bg-muted transition"
+          className="px-4 py-2 border rounded-md hover:bg-muted transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98]"
         >
           Prev
         </button>
         <button
           onClick={next}
-          className="px-4 py-2 border rounded-md hover:bg-muted transition"
+          className="px-4 py-2 border rounded-md hover:bg-muted transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98]"
         >
           Next
         </button>

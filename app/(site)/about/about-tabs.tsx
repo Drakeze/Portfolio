@@ -150,7 +150,7 @@ function AboutTab({
       {/* Workshop CTA card */}
       <button
         onClick={onWorkshopClick}
-        className="w-full text-left rounded-2xl border border-border hover:border-border-strong p-6 transition-colors group"
+        className="w-full text-left rounded-2xl border border-border hover:border-border-strong p-6 transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.99] group"
       >
         <div className="flex items-center justify-between gap-4">
           <div>

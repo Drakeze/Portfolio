@@ -60,7 +60,7 @@ export function Footer() {
               target={href.startsWith("mailto:") ? undefined : "_blank"}
               rel={href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
               aria-label={label}
-              className="flex items-center justify-center w-9 h-9 rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-border-strong transition-colors"
+              className="flex items-center justify-center w-9 h-9 rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-border-strong transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98]"
             >
               <Icon className="h-[15px] w-[15px]" aria-hidden="true" />
             </a>

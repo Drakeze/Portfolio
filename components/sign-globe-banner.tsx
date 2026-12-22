@@ -118,7 +118,7 @@ export function SignGlobeBanner() {
               <button
                 type="submit"
                 disabled={loading}
-                className="rounded-full bg-white text-ink px-5 py-2 text-sm font-medium hover:bg-white/90 transition-opacity disabled:opacity-60 shrink-0"
+                className="rounded-full bg-white text-ink px-5 py-2 text-sm font-medium hover:bg-white/90 transition-[color,background-color,border-color,opacity,scale] duration-150 active:scale-[0.98] disabled:opacity-60 shrink-0"
               >
                 {loading ? "Adding…" : "Add →"}
               </button>
