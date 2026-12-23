@@ -56,6 +56,7 @@
   --border-strong: var(--neutral-300);
   --accent-primary: var(--purple-500);
   --accent-primary-hover: var(--purple-600);
+  --accent-primary-text: var(--purple-500);
   --accent-primary-soft: var(--purple-50);
   --dot-status: var(--green-500);
   --dot-product: var(--teal-500);
@@ -147,6 +148,7 @@
   --border-strong: var(--neutral-600);
   --accent-primary: var(--purple-400);
   --accent-primary-hover: var(--purple-300);
+  --accent-primary-text: var(--purple-300);
   --accent-primary-soft: var(--purple-900);
 
   --background: var(--surface-page);
@@ -232,6 +234,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-text: var(--accent-primary-text);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);

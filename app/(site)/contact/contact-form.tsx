@@ -119,7 +119,7 @@ export function ContactForm() {
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
             required
-            className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-border-strong transition-colors"
+            className="rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-border-strong focus-visible:ring-2 focus-visible:ring-ring transition-colors"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -133,7 +133,7 @@ export function ContactForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="your@email.com"
             required
-            className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-border-strong transition-colors"
+            className="rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-border-strong focus-visible:ring-2 focus-visible:ring-ring transition-colors"
           />
         </div>
       </div>
@@ -150,7 +150,7 @@ export function ContactForm() {
           placeholder="What's on your mind?"
           rows={5}
           required
-          className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-border-strong transition-colors resize-none"
+          className="rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-border-strong focus-visible:ring-2 focus-visible:ring-ring transition-colors resize-none"
         />
       </div>
 

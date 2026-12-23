@@ -85,7 +85,7 @@ export function SegmentedToggle({
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, i)}
             className={cn(
-              "px-3 sm:px-4 py-1.5 rounded-full text-sm whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "relative px-3 sm:px-4 py-1.5 rounded-full text-sm after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               selected ? "bg-card shadow-sm font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
