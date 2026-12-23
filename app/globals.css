@@ -339,3 +339,32 @@
     }
   }
 }
+
+/* Banner art: brand hues for the /work banners. Text shades are darker on light
+   surfaces and lighter on dark so labels stay >= 4.5:1 on both. */
+:root {
+  --banner-amber: #96600F;
+  --banner-green: #3B6D11;
+  --banner-blue: #1760AA;
+  --banner-teal: #0A7556;
+  --banner-purple: #6B21A8;
+  --banner-indigo: #4A42A8;
+  --banner-lime: #277A37;
+  --banner-pink: #C2255C;
+  --banner-rust: #B8421F;
+  --banner-earth: #167A59;
+  --banner-sky: #185FA5;
+}
+.dark {
+  --banner-amber: #EF9F27;
+  --banner-green: #8CCB4B;
+  --banner-blue: #5AA5F0;
+  --banner-teal: #2FC9A0;
+  --banner-purple: #C08AF0;
+  --banner-indigo: #9A93F0;
+  --banner-lime: #51CF66;
+  --banner-pink: #F06595;
+  --banner-rust: #F0785A;
+  --banner-earth: #34C795;
+  --banner-sky: #6FB0F0;
+}

@@ -164,7 +164,7 @@ export default function EarthPlusBanner({ onClick, href, bare }) {
         padding:         '1.25rem',
         background:      'var(--color-background-primary, #fff)',
         border:          '0.5px solid var(--color-border-tertiary, #e5e7eb)',
-        borderLeft:      '3px solid #1D9E75',
+        borderLeft:      '3px solid var(--banner-earth)',
         borderRadius:    '12px',
         overflow:        'hidden',
         position:        'relative',
@@ -173,7 +173,7 @@ export default function EarthPlusBanner({ onClick, href, bare }) {
         transition:      'border-left-color 0.2s ease',
       }}
       onMouseEnter={bare ? undefined : e => (e.currentTarget.style.borderLeftColor = '#22c55e')}
-      onMouseLeave={bare ? undefined : e => (e.currentTarget.style.borderLeftColor = '#1D9E75')}
+      onMouseLeave={bare ? undefined : e => (e.currentTarget.style.borderLeftColor = 'var(--banner-earth)')}
     >
       {/* Floating particles */}
       <div
@@ -210,9 +210,9 @@ export default function EarthPlusBanner({ onClick, href, bare }) {
       {/* Text content */}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: '22px', fontWeight: 500, lineHeight: 1, marginBottom: '4px', letterSpacing: '-0.5px', color: 'var(--color-text-primary, #111)' }}>
-          EARTH<span style={{ color: '#1D9E75' }}>+</span>
+          EARTH<span style={{ color: 'var(--banner-earth)' }}>+</span>
         </div>
-        <div style={{ fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: '#1D9E75', fontFamily: 'monospace', marginBottom: '10px' }}>
+        <div style={{ fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--banner-earth)', fontFamily: 'monospace', marginBottom: '10px' }}>
           Nonprofit · Initiative
         </div>
         <div style={{

@@ -35,15 +35,15 @@ export default function DevLogBanner({ onClick, href, bare }) {
       rel={href ? 'noopener noreferrer' : undefined}
       style={bare
         ? {display:'flex',alignItems:'center',gap:'14px',padding:'1rem 1.25rem',overflow:'hidden',width:'100%',cursor:href?'pointer':'default',textDecoration:'none'}
-        : {display:'flex',alignItems:'center',gap:'14px',padding:'1rem 1.25rem',background:'var(--color-background-primary)',border:'.5px solid var(--color-border-tertiary)',borderLeft:'3px solid #0A8060',borderRadius:'12px',overflow:'hidden',cursor:href?'pointer':'default',textDecoration:'none',transition:'border-left-color .2s'}}
-      onMouseEnter={bare ? undefined : e=>e.currentTarget.style.borderLeftColor='#1D9E75'}
-      onMouseLeave={bare ? undefined : e=>e.currentTarget.style.borderLeftColor='#0A8060'}>
+        : {display:'flex',alignItems:'center',gap:'14px',padding:'1rem 1.25rem',background:'var(--color-background-primary)',border:'.5px solid var(--color-border-tertiary)',borderLeft:'3px solid var(--banner-teal)',borderRadius:'12px',overflow:'hidden',cursor:href?'pointer':'default',textDecoration:'none',transition:'border-left-color .2s'}}
+      onMouseEnter={bare ? undefined : e=>e.currentTarget.style.borderLeftColor='var(--banner-earth)'}
+      onMouseLeave={bare ? undefined : e=>e.currentTarget.style.borderLeftColor='var(--banner-teal)'}>
       <div style={{flexShrink:0,width:'80px',height:'78px',overflow:'hidden'}}>
         <div ref={postsRef}/>
       </div>
       <div style={{flex:1,minWidth:0}}>
-        <div style={{fontSize:'20px',fontWeight:500,color:'var(--color-text-primary)',lineHeight:1,marginBottom:'4px'}}>DEV<span style={{color:'#0A8060'}}>LOG</span></div>
-        <div style={{fontSize:'10px',letterSpacing:'2px',textTransform:'uppercase',color:'#0A8060',fontFamily:'monospace',marginBottom:'10px'}}>Posts · Thoughts · Guides</div>
+        <div style={{fontSize:'20px',fontWeight:500,color:'var(--color-text-primary)',lineHeight:1,marginBottom:'4px'}}>DEV<span style={{color:'var(--banner-teal)'}}>LOG</span></div>
+        <div style={{fontSize:'10px',letterSpacing:'2px',textTransform:'uppercase',color:'var(--banner-teal)',fontFamily:'monospace',marginBottom:'10px'}}>Posts · Thoughts · Guides</div>
         <div style={{fontSize:'12px',color:'var(--color-text-secondary)',lineHeight:1.4,opacity:tlFade?1:0,transition:'opacity .4s'}}>{TAGLINES[tlIdx]}</div>
       </div>
       <style>{`@keyframes devlogScroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}`}</style>

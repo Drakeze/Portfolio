@@ -160,7 +160,7 @@ export default function SorenLabBanner({ onClick, href, bare }) {
         padding:        '1.25rem',
         background:     'var(--color-background-primary, #fff)',
         border:         '0.5px solid var(--color-border-tertiary, #e5e7eb)',
-        borderLeft:     '3px solid #185FA5',
+        borderLeft:     '3px solid var(--banner-sky)',
         borderRadius:   '12px',
         overflow:       'hidden',
         position:       'relative',
@@ -169,7 +169,7 @@ export default function SorenLabBanner({ onClick, href, bare }) {
         transition:     'border-left-color 0.2s ease',
       }}
       onMouseEnter={bare ? undefined : e => (e.currentTarget.style.borderLeftColor = '#3b82f6')}
-      onMouseLeave={bare ? undefined : e => (e.currentTarget.style.borderLeftColor = '#185FA5')}
+      onMouseLeave={bare ? undefined : e => (e.currentTarget.style.borderLeftColor = 'var(--banner-sky)')}
     >
       {/* Blueprint grid background */}
       <svg
@@ -206,9 +206,9 @@ export default function SorenLabBanner({ onClick, href, bare }) {
       {/* Text content */}
       <div style={{ flex: 1, minWidth: 0, position: 'relative', zIndex: 1 }}>
         <div style={{ fontSize: '19px', fontWeight: 500, lineHeight: 1, marginBottom: '4px', letterSpacing: '2px', fontFamily: 'monospace', color: 'var(--color-text-primary, #111)' }}>
-          SOREN<span style={{ color: '#185FA5' }}>LAB</span>
+          SOREN<span style={{ color: 'var(--banner-sky)' }}>LAB</span>
         </div>
-        <div style={{ fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: '#185FA5', fontFamily: 'monospace', marginBottom: '10px' }}>
+        <div style={{ fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: 'var(--banner-sky)', fontFamily: 'monospace', marginBottom: '10px' }}>
           Digital Solutions
         </div>
         <div style={{
@@ -226,11 +226,11 @@ export default function SorenLabBanner({ onClick, href, bare }) {
             width:        '6px',
             height:       '6px',
             borderRadius: '50%',
-            background:   '#185FA5',
+            background:   'var(--banner-sky)',
             flexShrink:   0,
             animation:    'sorenPulse 2s ease-in-out infinite',
           }} />
-          <span style={{ fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', color: '#185FA5', fontFamily: 'monospace' }}>
+          <span style={{ fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase', color: 'var(--banner-sky)', fontFamily: 'monospace' }}>
             Systems Online
           </span>
         </div>

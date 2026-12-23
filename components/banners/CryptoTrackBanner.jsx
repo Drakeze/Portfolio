@@ -15,10 +15,10 @@ export default function CryptoTrackBanner({ onClick, href, bare }) {
     Object.entries({x1:0,y1:70,x2:80,y2:70,stroke:'var(--color-border-tertiary)','stroke-width':'.5'}).forEach(([k,v])=>bl.setAttribute(k,v));
     svg.appendChild(bl);
     const tx = document.createElementNS(NS,'text');
-    Object.entries({x:2,y:8,'font-size':'7','font-family':'monospace',fill:'#3B6D11'}).forEach(([k,v])=>tx.setAttribute(k,v));
+    Object.entries({x:2,y:8,'font-size':'7','font-family':'monospace',fill:'var(--banner-green)'}).forEach(([k,v])=>tx.setAttribute(k,v));
     tx.textContent='BTC  ↑ 3.2%'; svg.appendChild(tx);
     CANDLES.forEach(({x,o,c,h,l},i)=>{
-      const up=c>o, col=up?'#3B6D11':'#C94C2A';
+      const up=c>o, col=up?'var(--banner-green)':'var(--banner-rust)';
       const g=document.createElementNS(NS,'g');
       g.setAttribute('opacity','0');
       const wk=document.createElementNS(NS,'line');
@@ -49,13 +49,13 @@ export default function CryptoTrackBanner({ onClick, href, bare }) {
       rel={href ? 'noopener noreferrer' : undefined}
       style={bare
         ? {display:'flex',alignItems:'center',gap:'14px',padding:'1rem 1.25rem',overflow:'hidden',width:'100%',cursor:href?'pointer':'default',textDecoration:'none'}
-        : {display:'flex',alignItems:'center',gap:'14px',padding:'1rem 1.25rem',background:'var(--color-background-primary)',border:'.5px solid var(--color-border-tertiary)',borderLeft:'3px solid #3B6D11',borderRadius:'12px',overflow:'hidden',cursor:href?'pointer':'default',textDecoration:'none',transition:'border-left-color .2s'}}
+        : {display:'flex',alignItems:'center',gap:'14px',padding:'1rem 1.25rem',background:'var(--color-background-primary)',border:'.5px solid var(--color-border-tertiary)',borderLeft:'3px solid var(--banner-green)',borderRadius:'12px',overflow:'hidden',cursor:href?'pointer':'default',textDecoration:'none',transition:'border-left-color .2s'}}
       onMouseEnter={bare ? undefined : e=>e.currentTarget.style.borderLeftColor='#639922'}
-      onMouseLeave={bare ? undefined : e=>e.currentTarget.style.borderLeftColor='#3B6D11'}>
+      onMouseLeave={bare ? undefined : e=>e.currentTarget.style.borderLeftColor='var(--banner-green)'}>
       <div style={{flexShrink:0}}><svg ref={svgRef} width="80" height="78" viewBox="0 0 80 78" aria-label="Candlestick chart"/></div>
       <div style={{flex:1,minWidth:0}}>
-        <div style={{fontSize:'20px',fontWeight:500,color:'var(--color-text-primary)',lineHeight:1,marginBottom:'4px'}}>CRYPTO<span style={{color:'#3B6D11'}}>TRACKER</span></div>
-        <div style={{fontSize:'10px',letterSpacing:'2px',textTransform:'uppercase',color:'#3B6D11',fontFamily:'monospace',marginBottom:'10px'}}>Real-Time · Portfolio</div>
+        <div style={{fontSize:'20px',fontWeight:500,color:'var(--color-text-primary)',lineHeight:1,marginBottom:'4px'}}>CRYPTO<span style={{color:'var(--banner-green)'}}>TRACKER</span></div>
+        <div style={{fontSize:'10px',letterSpacing:'2px',textTransform:'uppercase',color:'var(--banner-green)',fontFamily:'monospace',marginBottom:'10px'}}>Real-Time · Portfolio</div>
         <div style={{fontSize:'12px',color:'var(--color-text-secondary)',lineHeight:1.4,opacity:tlFade?1:0,transition:'opacity .4s'}}>{TAGLINES[tlIdx]}</div>
       </div>
     </W>
