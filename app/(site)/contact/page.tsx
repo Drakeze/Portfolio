@@ -4,7 +4,6 @@ import { AccentHeading } from "@/components/accent-heading"
 import { Container } from "@/components/container"
 import { Dot } from "@/components/dot"
 import { Eyebrow } from "@/components/eyebrow"
-import { SignGlobeBanner } from "@/components/sign-globe-banner"
 import { siteConfig } from "@/lib/seo"
 import { externalLinks } from "@/lib/site-links"
 
@@ -72,8 +71,6 @@ export default function ContactPage() {
           </div>
         </div>
       </Container>
-
-      <SignGlobeBanner />
     </>
   )
 }
