@@ -56,11 +56,11 @@ export const projects: Project[] = [
       "A clean and intuitive task management dashboard with real-time collaboration, drag-and-drop functionality, and customizable workflows for enhanced productivity.",
     Banner: DashBoardBanner,
     accentColor: "#1760AA",
-    tags: ["React", "Node.js", "TypeScript", "Tailwind CSS","Bun", "MongoDB", "Prisma", "Vercel"],
+    tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Bun", "Prisma", "Cloudflare D1"],
     liveUrl: "https://dashboard.drakeze.com/",
     githubUrl: "https://github.com/Drakeze/Dashboard",
     discipline: "dev", dot: "product", kind: "project", year: 2025, role: "Full-Stack Developer",
-    meta: "REACT · MONGODB · TYPESCRIPT · 2025",
+    meta: "NEXT.JS · D1 · TYPESCRIPT · 2025",
     summary: "Task management dashboard with real-time collaboration and customizable workflows.",
   },
   {
