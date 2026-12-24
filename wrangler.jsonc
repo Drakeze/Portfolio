@@ -6,6 +6,10 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
+  "routes": [
+    { "pattern": "www.drakeze.com", "custom_domain": true },
+    { "pattern": "drakeze.com", "custom_domain": true }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
