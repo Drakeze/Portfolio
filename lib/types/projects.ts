@@ -57,7 +57,7 @@ export const projects: Project[] = [
     Banner: DashBoardBanner,
     accentColor: "#1760AA",
     tags: ["React", "Node.js", "TypeScript", "Tailwind CSS","Bun", "MongoDB", "Prisma", "Vercel"],
-    liveUrl:"https://dashboard-xi-six-41.vercel.app/",
+    liveUrl: "https://dashboard.drakeze.com/",
     githubUrl: "https://github.com/Drakeze/Dashboard",
     discipline: "dev", dot: "product", kind: "project", year: 2025, role: "Full-Stack Developer",
     meta: "REACT · MONGODB · TYPESCRIPT · 2025",
